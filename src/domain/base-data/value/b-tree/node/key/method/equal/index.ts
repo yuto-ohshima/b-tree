@@ -1,4 +1,4 @@
-import type { BTreeNodeKey } from "../../../../../base-data";
+import type { BTreeNodeKey } from "../..";
 import { comp } from "../comp";
 
 /**

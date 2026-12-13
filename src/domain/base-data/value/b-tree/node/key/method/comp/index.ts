@@ -1,4 +1,4 @@
-import type { BTreeNodeKey } from "../../../../../base-data";
+import type { BTreeNodeKey } from "../..";
 
 /**
  * B-tree のキーどうしの大小を比べる比較関数

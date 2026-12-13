@@ -1,7 +1,6 @@
-import type { BTreeNodeKey } from "../../../../base-data";
-import type { BTreeNode } from "../../../../base-object";
+import * as BaseData from "../../../../base-data";
+import type * as BaseObject from "../../../../base-object";
 import type { BTreeRoot } from "../..";
-import { equal, lowerBound } from "../_";
 
 /**
  * B-tree からキーを探す
@@ -13,27 +12,27 @@ import { equal, lowerBound } from "../_";
  */
 export const search =
   <V>(root: BTreeRoot<V>) =>
-  (key: BTreeNodeKey): V | undefined => {
+  (key: BaseData.BTreeNodeKey): V | undefined => {
     return searchNode(key)(root.root);
   };
 
 /**
  * B-tree のノードとその子孫からキーを探す
  *
- * @param node 探すノード
  * @param key 探すキー
+ * @param node 探すノード
  *
  * @returns キーに対応する値。キーが見つからない場合は undefined。
  */
 const searchNode =
-  (key: BTreeNodeKey) =>
-  <V>(node: BTreeNode<V>): V | undefined => {
-    const i = lowerBound(node.keys, key);
+  (key: BaseData.BTreeNodeKey) =>
+  <V>(node: BaseObject.BTreeNode<V>): V | undefined => {
+    const i = BaseData.BTreeNodeKeyMethod.lowerBound(node.keys, key);
 
     /**
      * キーが見つかった場合、その値を返す
      */
-    if (equal(node.keys[i], key)) {
+    if (BaseData.BTreeNodeKeyMethod.equal(node.keys[i], key)) {
       return node.values[i];
     }
     /**

@@ -1,4 +1,4 @@
-import type { BTreeNodeKey } from "../../../../../base-data";
+import type { BTreeNodeKey } from "../..";
 import { comp } from "../comp";
 
 /**
@@ -36,7 +36,6 @@ const search =
 
     const mid = Math.floor((lo + hi) / 2);
     const nextSearch = search(keys, key);
-
     return comp(keys[mid], key) < 0
       ? /**
          * keys[mid] は key より小さいので、右側（mid を含まない）を探す
