@@ -1,6 +1,7 @@
+import * as BaseData from "@domain/base-data";
+import type { BTreeNode } from "@domain/base-object/b-tree-node";
+import { elementAt } from "@util";
 import { rebalance, rightmostLeaf } from "./_";
-import * as BaseData from "../../../../base-data";
-import type { BTreeNode } from "../../";
 
 /**
  * ノードとその子孫から key を取り除いた、新しいノードを返す
@@ -38,8 +39,8 @@ export const remove =
        * 葉以外にあれば、直前のキー（左の子の下で一番大きいキー）を i の位置に移し、
        * 左の子の下からそのキーを消す。左の子のキーが足りなくなったら補う
        */
-      const leafNode = rightmostLeaf(node.children[i]);
-      const predecessorKey = leafNode.keys[leafNode.keys.length - 1];
+      const leafNode = rightmostLeaf(elementAt(i)(node.children));
+      const predecessorKey = elementAt(leafNode.keys.length - 1)(leafNode.keys);
       return rebalance(
         minimumDegree,
         i,
@@ -48,11 +49,11 @@ export const remove =
         keys: node.keys.with(i, predecessorKey),
         values: node.values.with(
           i,
-          leafNode.values[leafNode.values.length - 1],
+          elementAt(leafNode.values.length - 1)(leafNode.values),
         ),
         children: node.children.with(
           i,
-          remove(minimumDegree, predecessorKey)(node.children[i]),
+          remove(minimumDegree, predecessorKey)(elementAt(i)(node.children)),
         ),
       });
     }
@@ -66,7 +67,7 @@ export const remove =
      * key があるとすれば children[i] の下なので、そこから消す。
      * 子のキーが足りなくなったら補う
      */
-    const childNode = remove(minimumDegree, key)(node.children[i]);
+    const childNode = remove(minimumDegree, key)(elementAt(i)(node.children));
     return rebalance(
       minimumDegree,
       i,

@@ -1,4 +1,4 @@
-import type { BTreeNodeKey } from "../..";
+import type { BTreeNodeKey } from "@domain/base-data/value/b-tree/node/key";
 
 type Result = -1 | 0 | 1;
 

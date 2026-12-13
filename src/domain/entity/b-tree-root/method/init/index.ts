@@ -1,6 +1,6 @@
-import { BTreeRootMinimumDegreeMethod } from "../../../../base-data";
-import { BTreeNodeMethod } from "../../../../base-object";
-import type { BTreeRoot } from "../..";
+import { BTreeRootMinimumDegreeMethod } from "@domain/base-data";
+import { BTreeNodeMethod } from "@domain/base-object";
+import type { BTreeRoot } from "@domain/entity/b-tree-root";
 
 type Props = {
   /**

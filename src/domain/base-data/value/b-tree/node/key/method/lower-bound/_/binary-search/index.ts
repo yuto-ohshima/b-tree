@@ -1,5 +1,6 @@
-import type { BTreeNodeKey } from "../../../..";
-import { comp } from "../../../comp";
+import type { BTreeNodeKey } from "@domain/base-data/value/b-tree/node/key";
+import { comp } from "@domain/base-data/value/b-tree/node/key/method/comp";
+import { elementAt } from "@util";
 
 /**
  * keys の lo 以上 hi 未満の範囲を半分ずつ絞り込み、key 以上の値が初めて現れる位置を返す
@@ -21,7 +22,7 @@ export const binarySearch =
 
     const mid = Math.floor((lo + hi) / 2);
     const nextSearch = binarySearch(keys, key);
-    return comp(keys[mid], key) < 0
+    return comp(elementAt(mid)(keys), key) < 0
       ? /**
          * keys[mid] が key より小さいので、答えは mid より右にある
          */

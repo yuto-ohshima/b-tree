@@ -1,5 +1,6 @@
-import type * as BaseData from "../../../../../../base-data";
-import type { BTreeNode } from "../../../..";
+import type * as BaseData from "@domain/base-data";
+import type { BTreeNode } from "@domain/base-object/b-tree-node";
+import { elementAt } from "@util";
 import {
   borrowFromLeft,
   borrowFromRight,
@@ -31,13 +32,13 @@ export const rebalance =
     /**
      * 子のキーが足りていれば、何もしない
      */
-    if (!isUnderflow(minimumDegree)(node.children[i])) {
+    if (!isUnderflow(minimumDegree)(elementAt(i)(node.children))) {
       return node;
     }
     /**
      * 左の兄弟に余りがあれば、左から1個借りる
      */
-    if (i > 0 && canLend(minimumDegree)(node.children[i - 1])) {
+    if (i > 0 && canLend(minimumDegree)(elementAt(i - 1)(node.children))) {
       return borrowFromLeft(i)(node);
     }
     /**
@@ -45,7 +46,7 @@ export const rebalance =
      */
     if (
       i < node.children.length - 1 &&
-      canLend(minimumDegree)(node.children[i + 1])
+      canLend(minimumDegree)(elementAt(i + 1)(node.children))
     ) {
       return borrowFromRight(i)(node);
     }
@@ -60,4 +61,3 @@ export const rebalance =
      */
     return mergeChildren(i)(node);
   };
-

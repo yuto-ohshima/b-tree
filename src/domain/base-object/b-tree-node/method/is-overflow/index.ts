@@ -1,5 +1,5 @@
-import type * as BaseData from "../../../../base-data";
-import type { BTreeNode } from "../..";
+import type * as BaseData from "@domain/base-data";
+import type { BTreeNode } from "@domain/base-object/b-tree-node";
 
 /**
  * ノードのキーが上限（2t - 1 個）より多いかどうかを返す

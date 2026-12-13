@@ -1,5 +1,6 @@
-import * as BaseData from "../../../../base-data";
-import type { BTreeNode } from "../..";
+import * as BaseData from "@domain/base-data";
+import type { BTreeNode } from "@domain/base-object/b-tree-node";
+import { elementAt } from "@util";
 import { isOverflow } from "../is-overflow";
 import { split } from "../split";
 
@@ -45,7 +46,11 @@ export const insert =
       };
     }
 
-    const child = insert(minimumDegree, key, value)(node.children[i]);
+    const child = insert(
+      minimumDegree,
+      key,
+      value,
+    )(elementAt(i)(node.children));
 
     /**
      * 子があふれていなければ、子を入れ替えるだけで済む

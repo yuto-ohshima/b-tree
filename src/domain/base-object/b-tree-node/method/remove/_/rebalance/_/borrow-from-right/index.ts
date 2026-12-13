@@ -1,4 +1,5 @@
-import type { BTreeNode } from "../../../../../..";
+import type { BTreeNode } from "@domain/base-object/b-tree-node";
+import { elementAt } from "@util";
 
 /**
  * 右の兄弟からキーを1個借りる（左回転）
@@ -14,16 +15,16 @@ import type { BTreeNode } from "../../../../../..";
 export const borrowFromRight =
   (i: number) =>
   <V>(node: BTreeNode<V>): BTreeNode<V> => {
-    const childNode = node.children[i];
-    const rightNode = node.children[i + 1];
+    const childNode = elementAt(i)(node.children);
+    const rightNode = elementAt(i + 1)(node.children);
 
     /**
      * 子の末尾に、親から下ろしたキーと値、右の兄弟から外した子を加える
      */
     const nextChildNode: BTreeNode<V> = {
       ...childNode,
-      keys: [...childNode.keys, node.keys[i]],
-      values: [...childNode.values, node.values[i]],
+      keys: [...childNode.keys, elementAt(i)(node.keys)],
+      values: [...childNode.values, elementAt(i)(node.values)],
       /**
        * 右の兄弟が葉なら children は空なので、子は移らない
        */
@@ -41,8 +42,8 @@ export const borrowFromRight =
 
     return {
       ...node,
-      keys: node.keys.with(i, rightNode.keys[0]),
-      values: node.values.with(i, rightNode.values[0]),
+      keys: node.keys.with(i, elementAt(0)(rightNode.keys)),
+      values: node.values.with(i, elementAt(0)(rightNode.values)),
       children: node.children.toSpliced(i, 2, nextChildNode, nextRightNode),
     };
   };

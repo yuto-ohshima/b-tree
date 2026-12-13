@@ -1,5 +1,5 @@
-import type * as BaseData from "../../../../../../../../base-data";
-import type { BTreeNode } from "../../../../../../..";
+import type * as BaseData from "@domain/base-data";
+import type { BTreeNode } from "@domain/base-object";
 
 /**
  * 左のノード、真ん中のキーと値、右のノードの順に並べて、1つのノードにまとめる

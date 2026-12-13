@@ -1,4 +1,5 @@
-import type { BTreeNode } from "../../../../../..";
+import type { BTreeNode } from "@domain/base-object/b-tree-node";
+import { elementAt } from "@util";
 import { merge } from "../merge";
 
 /**
@@ -19,9 +20,9 @@ export const mergeChildren =
       children: node.children.toSpliced(
         j,
         2,
-        merge(node.keys[j], node.values[j])(
-          node.children[j],
-          node.children[j + 1],
+        merge(elementAt(j)(node.keys), elementAt(j)(node.values))(
+          elementAt(j)(node.children),
+          elementAt(j + 1)(node.children),
         ),
       ),
     };

@@ -1,6 +1,7 @@
-import type * as BaseData from "../../../../base-data";
-import * as BaseObject from "../../../../base-object";
-import type { BTreeRoot } from "../..";
+import type * as BaseData from "@domain/base-data";
+import * as BaseObject from "@domain/base-object";
+import type { BTreeRoot } from "@domain/entity/b-tree-root";
+import { elementAt } from "@util";
 
 /**
  * B-tree から key を取り除いた、新しい B-tree を返す
@@ -26,7 +27,7 @@ export const remove =
     if (node.keys.length === 0 && !node.leaf) {
       return {
         ...root,
-        root: node.children[0],
+        root: elementAt(0)(node.children),
       };
     }
     /**

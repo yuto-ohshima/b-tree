@@ -1,5 +1,5 @@
-import type * as BaseData from "../../../../../../../../base-data";
-import type { BTreeNode } from "../../../../../..";
+import type * as BaseData from "@domain/base-data";
+import type { BTreeNode } from "@domain/base-object/b-tree-node";
 
 /**
  * 兄弟がキーを1個貸しても、下限（t - 1 個）を下回らないかどうかを返す

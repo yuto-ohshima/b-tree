@@ -1,5 +1,6 @@
-import * as BaseData from "../../../../base-data";
-import type { BTreeNode } from "../..";
+import * as BaseData from "@domain/base-data";
+import type { BTreeNode } from "@domain/base-object/b-tree-node";
+import { elementAt } from "@util";
 
 /**
  * ノードとその子孫から key を探し、対応する値を返す
@@ -29,5 +30,5 @@ export const search =
     /**
      * key があるとすれば children[i] の下なので、そこを探す
      */
-    return search(key)(node.children[i]);
+    return search(key)(elementAt(i)(node.children));
   };

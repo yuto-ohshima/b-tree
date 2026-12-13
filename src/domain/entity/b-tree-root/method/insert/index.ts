@@ -1,6 +1,6 @@
-import type * as BaseData from "../../../../base-data";
-import * as BaseObject from "../../../../base-object";
-import type { BTreeRoot } from "../..";
+import type * as BaseData from "@domain/base-data";
+import * as BaseObject from "@domain/base-object";
+import type { BTreeRoot } from "@domain/entity/b-tree-root";
 
 /**
  * B-tree に key と value を入れた、新しい B-tree を返す

@@ -1,5 +1,5 @@
-import type * as BaseData from "../../../../base-data";
-import type { BTreeNode } from "../..";
+import type * as BaseData from "@domain/base-data";
+import type { BTreeNode } from "@domain/base-object/b-tree-node";
 
 /**
  * キーも子も持たない空のノードを作る

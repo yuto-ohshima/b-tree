@@ -1,5 +1,5 @@
-import type { BTreeRootMinimumDegree } from "../../base-data";
-import type { BTreeNode } from "../../base-object";
+import type { BTreeRootMinimumDegree } from "@domain/base-data";
+import type { BTreeNode } from "@domain/base-object";
 
 /**
  * B-tree 全体。根ノードと最小次数を持つ

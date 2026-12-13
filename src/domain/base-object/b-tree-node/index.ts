@@ -1,4 +1,4 @@
-import type { BTreeNodeKey, BTreeNodeLeaf } from "../../base-data";
+import type { BTreeNodeKey, BTreeNodeLeaf } from "@domain/base-data";
 
 /**
  * B-tree のノード

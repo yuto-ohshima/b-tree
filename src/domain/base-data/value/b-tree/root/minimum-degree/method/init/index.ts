@@ -1,5 +1,5 @@
-import type { BTreeRootMinimumDegree } from "../..";
-import { BTreeRootMinimumDegreeLowerBound } from "../../_";
+import type { BTreeRootMinimumDegree } from "@domain/base-data/value/b-tree/root/minimum-degree";
+import { BTreeRootMinimumDegreeLowerBound } from "@domain/base-data/value/b-tree/root/minimum-degree/_";
 
 /**
  * 数値が最小次数として使えるか確かめ、最小次数の型にして返す

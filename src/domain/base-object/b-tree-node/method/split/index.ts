@@ -1,5 +1,6 @@
-import type * as BaseData from "../../../../base-data";
-import type { BTreeNode } from "../..";
+import type * as BaseData from "@domain/base-data";
+import type { BTreeNode } from "@domain/base-object/b-tree-node";
+import { elementAt } from "@util";
 
 /**
  * ノードを2つに分けた結果
@@ -35,8 +36,8 @@ type Result<V> = {
 export const split = <V>(node: BTreeNode<V>): Result<V> => {
   const mid = Math.floor(node.keys.length / 2);
   return {
-    middleKey: node.keys[mid],
-    middleValue: node.values[mid],
+    middleKey: elementAt(mid)(node.keys),
+    middleValue: elementAt(mid)(node.values),
     left: {
       keys: node.keys.slice(0, mid),
       values: node.values.slice(0, mid),

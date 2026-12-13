@@ -1,4 +1,5 @@
-import type { BTreeNode } from "../../../../../";
+import type { BTreeNode } from "@domain/base-object";
+import { elementAt } from "@util";
 
 /**
  * 一番右の子をたどって、一番右の葉を返す
@@ -20,5 +21,5 @@ export const rightmostLeaf = <V>(node: BTreeNode<V>): BTreeNode<V> => {
   /**
    * 一番右の子に下りて、さらにたどる
    */
-  return rightmostLeaf(node.children[node.children.length - 1]);
+  return rightmostLeaf(elementAt(node.children.length - 1)(node.children));
 };
