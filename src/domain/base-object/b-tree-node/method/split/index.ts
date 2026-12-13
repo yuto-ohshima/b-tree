@@ -2,33 +2,35 @@ import type * as BaseData from "../../../../base-data";
 import type { BTreeNode } from "../..";
 
 /**
- * ノードがオーバーフローした場合の分割結果
+ * ノードを2つに分けた結果
  */
 type Result<V> = {
   /**
-   * 分割されたキーのうち、親ノードに格納される中央のキー
+   * 真ん中のキー。親に上げる
    */
   middleKey: BaseData.BTreeNodeKey;
   /**
-   * 分割された値のうち、親ノードに格納される中央の値
+   * 真ん中のキーに対応する値
    */
   middleValue: V;
   /**
-   * 分割された左のノード
+   * 真ん中より左のキー・値・子を持つノード
    */
   left: BTreeNode<V>;
   /**
-   * 分割された右のノード
+   * 真ん中より右のキー・値・子を持つノード
    */
   right: BTreeNode<V>;
 };
 
 /**
- * ノードを分割する
+ * ノードを、真ん中のキーを境に左右2つのノードに分ける
  *
- * @param node 分割するノード
+ * insert で、キーがあふれたノードを分けるときに使う。
  *
- * @returns 分割結果
+ * @param node 分けるノード
+ *
+ * @returns 真ん中のキーと値、左右のノード
  */
 export const split = <V>(node: BTreeNode<V>): Result<V> => {
   const mid = Math.floor(node.keys.length / 2);

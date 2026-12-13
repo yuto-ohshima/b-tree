@@ -4,17 +4,17 @@ import { isOverflow } from "../is-overflow";
 import { split } from "../split";
 
 /**
- * ノードにキーと値を挿入する
+ * ノードとその子孫に key と value を入れた、新しいノードを返す
  *
- * 返すノードは、キーが上限（2t - 1 個）を1個超えている場合がある。
- * その場合の分割は、呼び出し側（親）が行う。
+ * key がすでにあれば、値だけを value に置き換える。
+ * 返すノードはキーが上限（2t - 1 個）より1個多いことがあり、そのときの分割は親が行う。
  *
  * @param minimumDegree 最小次数
- * @param key 挿入するキー
- * @param value 挿入する値
- * @param node 挿入先のノード
+ * @param key 入れるキー
+ * @param value 入れる値
+ * @param node 入れる先のノード
  *
- * @returns 挿入後の新しいノード
+ * @returns key と value を入れた後のノード
  */
 export const insert =
   <V>(
@@ -26,7 +26,7 @@ export const insert =
     const i = BaseData.BTreeNodeKeyMethod.lowerBound(key)(node.keys);
 
     /**
-     * キーが見つかった場合、値を更新する
+     * key がすでにあるので、値だけを置き換える
      */
     if (BaseData.BTreeNodeKeyMethod.equal(node.keys[i], key)) {
       return {
@@ -35,7 +35,7 @@ export const insert =
       };
     }
     /**
-     * リーフノードの場合、 i の位置にキーと値を挿入する
+     * 葉なので、i の位置にキーと値を差し込む
      */
     if (node.leaf) {
       return {
@@ -48,7 +48,7 @@ export const insert =
     const child = insert(minimumDegree, key, value)(node.children[i]);
 
     /**
-     * 子ノードがオーバーフローしていない場合、子ノードを差し替える
+     * 子があふれていなければ、子を入れ替えるだけで済む
      */
     if (!isOverflow(minimumDegree)(child)) {
       return {
@@ -58,7 +58,7 @@ export const insert =
     }
 
     /**
-     * 子ノードがオーバーフローしている場合、分割して中央のキーをこのノードに上げる
+     * 子があふれたので2つに分け、真ん中のキーをこのノードの i の位置に上げる
      */
     const splitted = split(child);
     return {

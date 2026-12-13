@@ -2,14 +2,16 @@ import type * as BaseData from "../../../../../../../../base-data";
 import type { BTreeNode } from "../../../../../../..";
 
 /**
- * 左右のノードをマージして、親ノードから下ろしてくるキーを中央に配置した新しいノードを作成する
+ * 左のノード、真ん中のキーと値、右のノードの順に並べて、1つのノードにまとめる
  *
- * @param middleKey 左右のノードの中央に配置するキー（親ノードから下ろしてくるキー）
- * @param middleValue 左右のノードの中央に配置する値
+ * split の逆の操作。兄弟どうしを併合するときに、間にある親のキーを下ろして使う。
+ *
+ * @param middleKey 左右のノードの間に入れるキー
+ * @param middleValue 左右のノードの間に入れる値
  * @param leftNode 左のノード
  * @param rightNode 右のノード
  *
- * @returns 左右のノードをマージして、親ノードから下ろしてくるキーを中央に配置した新しいノード
+ * @returns まとめたノード
  */
 export const merge =
   <V>(middleKey: BaseData.BTreeNodeKey, middleValue: V) =>

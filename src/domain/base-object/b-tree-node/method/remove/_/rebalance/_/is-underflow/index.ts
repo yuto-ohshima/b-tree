@@ -2,20 +2,17 @@ import type { BTreeNode } from "../../../../../..";
 import type * as BaseData from "../../../../../../../../base-data";
 
 /**
- * ノードのキーが足りなくなっているかどうかを判定する
+ * ノードのキーが下限（t - 1 個）より少ないかどうかを返す
  *
- * 根以外のノードは、キーを t - 1 個以上持たなければならない。
+ * 根は下限より少なくてもよいので、根には使わない。
  *
  * @param minimumDegree 最小次数
- * @param node ノード
+ * @param node 調べるノード
  *
- * @returns ノードのキーが下限（t - 1 個）を下回っているかどうか
+ * @returns キーが下限より少なければ true
  */
 export const isUnderflow =
   (minimumDegree: BaseData.BTreeRootMinimumDegree) =>
   <V>(node: BTreeNode<V>): boolean => {
-    /**
-     * キーの数が minimumDegree - 1 個未満かどうかを判定する
-     */
     return node.keys.length < minimumDegree - 1;
   };

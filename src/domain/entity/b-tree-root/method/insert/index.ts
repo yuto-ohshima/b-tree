@@ -3,13 +3,15 @@ import * as BaseObject from "../../../../base-object";
 import type { BTreeRoot } from "../..";
 
 /**
- * B-tree にキーと値を挿入する
+ * B-tree に key と value を入れた、新しい B-tree を返す
  *
- * @param key 挿入するキー
- * @param value 挿入する値
- * @param root 挿入先の B-tree のルート
+ * key がすでにあれば、値だけを value に置き換える。
  *
- * @returns 挿入後の B-tree のルート
+ * @param key 入れるキー
+ * @param value 入れる値
+ * @param root 入れる先の B-tree
+ *
+ * @returns key と value を入れた後の B-tree
  */
 export const insert =
   <V>(key: BaseData.BTreeNodeKey, value: V) =>
@@ -31,7 +33,7 @@ export const insert =
     }
 
     /**
-     * 根があふれていれば分割し、真ん中のキーだけを持つ新しい根を作る（木が1段高くなる）
+     * 根があふれたので2つに分け、真ん中のキーだけを持つノードを新しい根にする（木が1段高くなる）
      */
     const splitted = BaseObject.BTreeNodeMethod.split(node);
     return {

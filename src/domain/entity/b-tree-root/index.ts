@@ -2,9 +2,12 @@ import type { BTreeRootMinimumDegree } from "../../base-data";
 import type { BTreeNode } from "../../base-object";
 
 /**
- * B-tree のルート
+ * B-tree 全体。根ノードと最小次数を持つ
  */
 type BTreeRoot<V> = {
+  /**
+   * 根ノード
+   */
   root: BTreeNode<V>;
   /**
    * 最小次数

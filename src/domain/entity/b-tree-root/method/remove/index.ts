@@ -3,12 +3,14 @@ import * as BaseObject from "../../../../base-object";
 import type { BTreeRoot } from "../..";
 
 /**
- * B-tree からキーを削除する
+ * B-tree から key を取り除いた、新しい B-tree を返す
  *
- * @param key 削除するキー
- * @param root 削除元の B-tree のルート
+ * key がなければ、中身は変わらない。
  *
- * @returns 削除後の B-tree のルート
+ * @param key 取り除くキー
+ * @param root 取り除く元の B-tree
+ *
+ * @returns key を取り除いた後の B-tree
  */
 export const remove =
   (key: BaseData.BTreeNodeKey) =>
@@ -19,7 +21,7 @@ export const remove =
     )(root.root);
 
     /**
-     * 根のキーがなくなり、子が1つだけ残った場合、その子を新しい根にする（木が1段低くなる）
+     * 根のキーがなくなり子が1つだけ残ったら、その子を新しい根にする（木が1段低くなる）
      */
     if (node.keys.length === 0 && !node.leaf) {
       return {
@@ -28,7 +30,7 @@ export const remove =
       };
     }
     /**
-     * それ以外の場合、そのまま新しい根にする
+     * それ以外は、そのまま新しい根にする
      */
     return {
       ...root,

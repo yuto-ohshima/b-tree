@@ -1,22 +1,24 @@
 import type { BTreeNode } from "../../../../../";
 
 /**
- * ノードの右端の葉ノードを取得する
+ * 一番右の子をたどって、一番右の葉を返す
  *
- * @param node ノード
+ * この葉の最後のキーが、受け取ったノードとその子孫の中で一番大きいキーになる。
  *
- * @returns ノードの右端の葉ノード
+ * @param node たどり始めるノード
+ *
+ * @returns 一番右の葉
  */
 export const rightmostLeaf = <V>(node: BTreeNode<V>): BTreeNode<V> => {
   /**
-   * 葉ノードの場合は、そのノードを返す
+   * 葉に着いたので、このノードを返す
    */
   if (node.leaf) {
     return node;
   }
 
   /**
-   * 右端の子ノードの右端の葉ノードを再帰的に取得する
+   * 一番右の子に下りて、さらにたどる
    */
   return rightmostLeaf(node.children[node.children.length - 1]);
 };

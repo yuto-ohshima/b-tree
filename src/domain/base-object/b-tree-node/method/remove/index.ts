@@ -3,13 +3,16 @@ import * as BaseData from "../../../../base-data";
 import type { BTreeNode } from "../../../..";
 
 /**
- * ノードからキーを削除する
+ * ノードとその子孫から key を取り除いた、新しいノードを返す
+ *
+ * key が見つからなければ、受け取ったノードをそのまま返す。
+ * 返すノードはキーが下限（t - 1 個）より1個少ないことがあり、そのときの補充は親が行う。
  *
  * @param minimumDegree 最小次数
- * @param key 削除するキー
- * @param node ノード
+ * @param key 取り除くキー
+ * @param node 取り除く元のノード
  *
- * @returns 削除後の新しいノード
+ * @returns key を取り除いた後のノード
  */
 export const remove =
   (
@@ -21,7 +24,7 @@ export const remove =
 
     if (BaseData.BTreeNodeKeyMethod.equal(node.keys[i], key)) {
       /**
-       * リーフノードでキーが見つかった場合、 i の位置のキーと値を取り除く
+       * 葉にあれば、i の位置のキーと値を消すだけで済む
        */
       if (node.leaf) {
         return {
@@ -31,6 +34,10 @@ export const remove =
         };
       }
 
+      /**
+       * 葉以外にあれば、直前のキー（左の子の下で一番大きいキー）を i の位置に移し、
+       * 左の子の下からそのキーを消す。左の子のキーが足りなくなったら補う
+       */
       const leafNode = rightmostLeaf(node.children[i]);
       const predecessorKey = leafNode.keys[leafNode.keys.length - 1];
       return rebalance(
@@ -50,14 +57,14 @@ export const remove =
       });
     }
     /**
-     * リーフノードでキーが見つからない場合、何もしない
+     * 葉まで来ても見つからないので、何もしない
      */
     if (node.leaf) {
       return node;
     }
     /**
-     * 内部ノードでキーが見つからない場合、子ノードから再帰的に削除し、
-     * 子ノードのキーが足りなければ補う
+     * key があるとすれば children[i] の下なので、そこから消す。
+     * 子のキーが足りなくなったら補う
      */
     const childNode = remove(minimumDegree, key)(node.children[i]);
     return rebalance(

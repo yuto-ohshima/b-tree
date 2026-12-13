@@ -3,13 +3,20 @@ import { BTreeNodeMethod } from "../../../../base-object";
 import type { BTreeRoot } from "../..";
 
 type Props = {
+  /**
+   * 最小次数。2以上の整数
+   */
   minimumDegree: number;
 };
 
 /**
- * B-tree ルートの初期化
+ * 空の B-tree を作る
  *
- * @throws {Error} 最小次数が2以上の整数でない場合
+ * @param props 最小次数
+ *
+ * @returns 根が空の葉になっている B-tree
+ *
+ * @throws {Error} 最小次数が2以上の整数でないとき
  */
 export const init = <V>(props: Props): BTreeRoot<V> => {
   return {

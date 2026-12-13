@@ -3,12 +3,12 @@ import * as BaseObject from "../../../../base-object";
 import type { BTreeRoot } from "../..";
 
 /**
- * B-tree からキーを探す
+ * B-tree から key を探し、対応する値を返す
  *
  * @param key 探すキー
- * @param root 探す B-tree のルート
+ * @param root 探す B-tree
  *
- * @returns キーに対応する値。キーが見つからない場合は undefined。
+ * @returns key に対応する値。見つからなければ undefined
  */
 export const search =
   (key: BaseData.BTreeNodeKey) =>

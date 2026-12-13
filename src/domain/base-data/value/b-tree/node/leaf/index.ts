@@ -1,5 +1,5 @@
 /**
- * B-tree ノードの葉かどうか
+ * ノードが葉（子を持たないノード）なら true
  */
 type BTreeNodeLeaf = boolean;
 

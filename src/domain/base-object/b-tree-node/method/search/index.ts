@@ -2,12 +2,12 @@ import * as BaseData from "../../../../base-data";
 import type { BTreeNode } from "../..";
 
 /**
- * ノードとその子孫からキーを探す
+ * ノードとその子孫から key を探し、対応する値を返す
  *
  * @param key 探すキー
- * @param node 探すノード
+ * @param node 探し始めるノード
  *
- * @returns キーに対応する値。キーが見つからない場合は undefined。
+ * @returns key に対応する値。見つからなければ undefined
  */
 export const search =
   (key: BaseData.BTreeNodeKey) =>
@@ -15,19 +15,19 @@ export const search =
     const i = BaseData.BTreeNodeKeyMethod.lowerBound(key)(node.keys);
 
     /**
-     * キーが見つかった場合、その値を返す
+     * このノードに key があるので、その値を返す
      */
     if (BaseData.BTreeNodeKeyMethod.equal(node.keys[i], key)) {
       return node.values[i];
     }
     /**
-     * リーフノードの場合、キーが見つからないので undefined を返す
+     * 葉まで来ても見つからないので、key は木にない
      */
     if (node.leaf) {
       return undefined;
     }
     /**
-     * 子ノードに再帰的に探索を行う
+     * key があるとすれば children[i] の下なので、そこを探す
      */
     return search(key)(node.children[i]);
   };
