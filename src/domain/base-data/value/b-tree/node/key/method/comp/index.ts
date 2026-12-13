@@ -1,5 +1,7 @@
 import type { BTreeNodeKey } from "../..";
 
+type Result = -1 | 0 | 1;
+
 /**
  * 2つのキーを比べ、target が base より小さいか・同じか・大きいかを返す
  *
@@ -14,7 +16,7 @@ import type { BTreeNodeKey } from "../..";
  * - 0: target と base が同じ（例: comp(2, 2)）
  * - 1: target が base より大きい（例: comp(3, 2)）
  */
-export const comp = (target: BTreeNodeKey, base: BTreeNodeKey): number => {
+export const comp = (target: BTreeNodeKey, base: BTreeNodeKey): Result => {
   if (target === base) {
     return 0;
   }

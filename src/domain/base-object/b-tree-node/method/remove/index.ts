@@ -1,6 +1,6 @@
 import { rebalance, rightmostLeaf } from "./_";
 import * as BaseData from "../../../../base-data";
-import type { BTreeNode } from "../../../..";
+import type { BTreeNode } from "../../";
 
 /**
  * ノードとその子孫から key を取り除いた、新しいノードを返す
