@@ -1,5 +1,5 @@
 {
-  "schema": "https://www.schemastore.org/tsconfig",
+  "$schema": "https://www.schemastore.org/tsconfig",
   "compilerOptions": {
     "target": "esnext",
     "lib": ["esnext"],
@@ -7,7 +7,17 @@
     "moduleResolution": "Bundler",
     "strict": true,
     "noEmit": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "verbatimModuleSyntax": true,
+    "noUncheckedIndexedAccess": true,
+    "paths": {
+      "@domain": ["./src/domain"],
+      "@domain/*": ["./src/domain/*"],
+      "@test": ["./test"],
+      "@test/*": ["./test/*"],
+      "@util": ["./src/util"],
+      "@util/*": ["./src/util/*"]
+    }
   },
-  "include": ["src"]
+  "include": ["src", "test"]
 }
