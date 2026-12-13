@@ -9,17 +9,21 @@ import { split } from "../split";
  * 返すノードは、キーが上限（2t - 1 個）を1個超えている場合がある。
  * その場合の分割は、呼び出し側（親）が行う。
  *
- * @param node 挿入先のノード
  * @param minimumDegree 最小次数
  * @param key 挿入するキー
  * @param value 挿入する値
+ * @param node 挿入先のノード
  *
  * @returns 挿入後の新しいノード
  */
 export const insert =
-  <V>(node: BTreeNode<V>, minimumDegree: BaseData.BTreeRootMinimumDegree) =>
-  (key: BaseData.BTreeNodeKey, value: V): BTreeNode<V> => {
-    const i = BaseData.BTreeNodeKeyMethod.lowerBound(node.keys, key);
+  <V>(
+    minimumDegree: BaseData.BTreeRootMinimumDegree,
+    key: BaseData.BTreeNodeKey,
+    value: V,
+  ) =>
+  (node: BTreeNode<V>): BTreeNode<V> => {
+    const i = BaseData.BTreeNodeKeyMethod.lowerBound(key)(node.keys);
 
     /**
      * キーが見つかった場合、値を更新する
@@ -41,12 +45,12 @@ export const insert =
       };
     }
 
-    const child = insert(node.children[i], minimumDegree)(key, value);
+    const child = insert(minimumDegree, key, value)(node.children[i]);
 
     /**
      * 子ノードがオーバーフローしていない場合、子ノードを差し替える
      */
-    if (!isOverflow(child)(minimumDegree)) {
+    if (!isOverflow(minimumDegree)(child)) {
       return {
         ...node,
         children: node.children.with(i, child),

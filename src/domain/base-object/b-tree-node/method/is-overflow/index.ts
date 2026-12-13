@@ -4,13 +4,16 @@ import type { BTreeNode } from "../..";
 /**
  * ノードがオーバーフローしているかどうかを判定する
  *
- * @param node ノード
  * @param minimumDegree 最小次数
+ * @param node ノード
  *
  * @returns ノードがオーバーフローしているかどうか
  */
 export const isOverflow =
-  <V>(node: BTreeNode<V>) =>
-  (minimumDegree: BaseData.BTreeRootMinimumDegree): boolean => {
+  (minimumDegree: BaseData.BTreeRootMinimumDegree) =>
+  <V>(node: BTreeNode<V>): boolean => {
+    /**
+     * キーの数が 2minimumDegree - 1 個を超えているかどうかを判定する
+     */
     return node.keys.length > 2 * minimumDegree - 1;
   };

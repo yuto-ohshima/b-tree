@@ -4,17 +4,16 @@ import { comp } from "../comp";
 /**
  * 二分探索で、key 以上で最初の位置を探す
  *
- * @param keys キーの配列
  * @param key 探すキー
+ * @param keys キーの配列
  *
  * @returns key 以上で最初の位置
  */
-export const lowerBound = (
-  keys: Array<BTreeNodeKey>,
-  key: BTreeNodeKey,
-): number => {
-  return search(keys, key)(0, keys.length);
-};
+export const lowerBound =
+  (key: BTreeNodeKey) =>
+  (keys: Array<BTreeNodeKey>): number => {
+    return search(keys, key)(0, keys.length);
+  };
 
 /**
  * 二分探索で、key 以上で最初の位置を探す

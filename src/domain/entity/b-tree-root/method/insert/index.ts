@@ -5,25 +5,29 @@ import type { BTreeRoot } from "../..";
 /**
  * B-tree にキーと値を挿入する
  *
- * @param root 挿入先の B-tree のルート
  * @param key 挿入するキー
  * @param value 挿入する値
+ * @param root 挿入先の B-tree のルート
  *
  * @returns 挿入後の B-tree のルート
  */
 export const insert =
-  <V>(root: BTreeRoot<V>) =>
-  (key: BaseData.BTreeNodeKey, value: V): BTreeRoot<V> => {
+  <V>(key: BaseData.BTreeNodeKey, value: V) =>
+  (root: BTreeRoot<V>): BTreeRoot<V> => {
     const node = BaseObject.BTreeNodeMethod.insert(
-      root.root,
       root.minimumDegree,
-    )(key, value);
+      key,
+      value,
+    )(root.root);
 
     /**
      * 根があふれていなければ、そのまま新しい根にする
      */
-    if (!BaseObject.BTreeNodeMethod.isOverflow(node)(root.minimumDegree)) {
-      return { ...root, root: node };
+    if (!BaseObject.BTreeNodeMethod.isOverflow(root.minimumDegree)(node)) {
+      return {
+        ...root,
+        root: node,
+      };
     }
 
     /**
