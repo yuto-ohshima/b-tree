@@ -11,9 +11,9 @@ type Props = {
  *
  * @throws {Error} 最小次数が2以上の整数でない場合
  */
-export const init = <K, V>(props: Props): BTreeRoot<K, V> => {
+export const init = <V>(props: Props): BTreeRoot<V> => {
   return {
-    root: BTreeNodeMethod.init<K, V>(),
+    root: BTreeNodeMethod.init<V>(),
     minimumDegree: BTreeRootMinimumDegreeMethod.init(props.minimumDegree),
   };
 };

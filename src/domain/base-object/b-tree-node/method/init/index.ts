@@ -4,7 +4,7 @@ import type { BTreeNode } from "../..";
 /**
  * ノードの初期化
  */
-export const init = <K, V>(leaf?: BTreeNodeLeaf): BTreeNode<K, V> => {
+export const init = <V>(leaf?: BTreeNodeLeaf): BTreeNode<V> => {
   return {
     keys: [],
     values: [],

@@ -4,8 +4,8 @@ import type { BTreeNode } from "../../base-object";
 /**
  * B-tree のルート
  */
-type BTreeRoot<K, V> = {
-  root: BTreeNode<K, V>;
+type BTreeRoot<V> = {
+  root: BTreeNode<V>;
   /**
    * 最小次数
    */

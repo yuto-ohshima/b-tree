@@ -1,15 +1,15 @@
-import type { BTreeNodeLeaf } from "../../base-data";
+import type { BTreeNodeKey, BTreeNodeLeaf } from "../../base-data";
 
 /**
  * B-tree のノード
  */
-type BTreeNode<K, V> = {
-  keys: Array<K>;
+type BTreeNode<V> = {
+  keys: Array<BTreeNodeKey>;
   values: Array<V>;
   /**
    * 子ノード
    */
-  children: Array<BTreeNode<K, V>>;
+  children: Array<BTreeNode<V>>;
   leaf: BTreeNodeLeaf;
 };
 

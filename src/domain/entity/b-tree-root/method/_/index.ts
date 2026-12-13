@@ -1,4 +1,5 @@
 /**
  * B-tree ルートのみのメソッド
  */
-export * from "./comparator";
+export * from "./comp";
+export * from "./equal";
