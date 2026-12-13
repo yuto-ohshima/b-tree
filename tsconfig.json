@@ -3,6 +3,7 @@
   "compilerOptions": {
     "target": "esnext",
     "lib": ["esnext"],
+    "types": ["node"],
     "module": "esnext",
     "moduleResolution": "Bundler",
     "strict": true,
