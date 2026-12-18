@@ -4,9 +4,11 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   resolve: {
     alias: {
-      "@domain": fileURLToPath(new URL("./src/domain", import.meta.url)),
+      "@dop-with-ddd": fileURLToPath(
+        new URL("./src/dop-with-ddd", import.meta.url),
+      ),
+      "@oop": fileURLToPath(new URL("./src/oop", import.meta.url)),
       "@util": fileURLToPath(new URL("./src/util", import.meta.url)),
-      "@test": fileURLToPath(new URL("./test", import.meta.url)),
     },
   },
 });

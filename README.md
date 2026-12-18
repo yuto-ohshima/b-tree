@@ -18,6 +18,7 @@ pnpm install   # 依存パッケージを入れる
 ```sh
 pnpm start         # 最小次数 t = 2 で起動
 pnpm start -t 3    # 最小次数を指定して起動（--degree 3 でも可）
+pnpm start -p oop  # oop 版の実装で起動（--paradigm oop でも可。省略すると dop 版）
 ```
 
 最小次数 t は、ノードが持てるキーの数を決めます。根以外のノードは、キーを t - 1 個以上 2t - 1 個以下持ちます。
@@ -75,7 +76,7 @@ four
 `BTreeRootMethod` の関数は、最後に木を受け取ります（data-last）。そのため、操作を並べて順に適用できます。
 
 ```ts
-import { BTreeRootMethod } from "@domain";
+import { BTreeRootMethod } from "@dop-with-ddd/domain";
 
 const tree = [
   BTreeRootMethod.insert(10, "ten"),
@@ -111,18 +112,21 @@ BTreeRootMethod.search(10)(tree); // undefined
 
 ```
 src/
-├── main.ts        CLI
-├── domain/
-│   ├── base-data/   キー・最小次数など、値の型と関数
-│   ├── base-object/ ノード（BTreeNode）と、ノードに対する操作
-│   └── entity/      木全体（BTreeRoot）と、利用者向けの操作
-└── util/          配列の要素を安全に取り出す elementAt など
-test/              テスト用のツール（B-tree の条件を確かめる check など）
+├── main.ts          CLI
+├── dop-with-ddd/    データ指向プログラミング + DDD で書いた実装
+│   ├── domain/
+│   │   ├── base-data/   キー・最小次数など、値の型と関数
+│   │   ├── base-object/ ノード（BTreeNode）と、ノードに対する操作
+│   │   └── entity/      木全体（BTreeRoot）と、利用者向けの操作
+│   └── test/        テスト用のツール（B-tree の条件を確かめる check など）
+├── oop/             オブジェクト指向で書いた実装（これから追加）
+└── util/            配列の要素を安全に取り出す elementAt など（両方の実装で共通）
 ```
 
+- 実装はパラダイムごとにディレクトリを分けています。テストも、それぞれのディレクトリの中に置きます。
 - テストは、テスト対象と同じディレクトリに `index.test.ts` として置いています。
 - `_/` の下は、その親のディレクトリだけが使う内部用の関数です。
-- import は、配下と並列のディレクトリなら相対パス、それより遠いものは `@domain` / `@util` / `@test` の別名で書きます。
+- import は、配下と並列のディレクトリなら相対パス、それより遠いものは `@dop-with-ddd/...` / `@oop/...` / `@util` の別名で書きます。
 
 ## 実装の方針
 

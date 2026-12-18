@@ -12,13 +12,11 @@
     "verbatimModuleSyntax": true,
     "noUncheckedIndexedAccess": true,
     "paths": {
-      "@domain": ["./src/domain"],
-      "@domain/*": ["./src/domain/*"],
-      "@test": ["./test"],
-      "@test/*": ["./test/*"],
+      "@dop-with-ddd/*": ["./src/dop-with-ddd/*"],
+      "@oop/*": ["./src/oop/*"],
       "@util": ["./src/util"],
       "@util/*": ["./src/util/*"]
     }
   },
-  "include": ["src", "test"]
+  "include": ["src"]
 }
