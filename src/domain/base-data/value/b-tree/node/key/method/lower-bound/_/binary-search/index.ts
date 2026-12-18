@@ -14,7 +14,7 @@ import { elementAt } from "@util";
  * @returns key 以上の値が初めて現れる位置
  */
 export const binarySearch =
-  (keys: Array<BTreeNodeKey>, key: BTreeNodeKey) =>
+  (keys: ReadonlyArray<BTreeNodeKey>, key: BTreeNodeKey) =>
   (lo: number, hi: number): number => {
     if (lo >= hi) {
       return lo;

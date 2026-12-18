@@ -8,11 +8,11 @@ type BTreeRoot<V> = {
   /**
    * 根ノード
    */
-  root: BTreeNode<V>;
+  readonly root: BTreeNode<V>;
   /**
    * 最小次数
    */
-  minimumDegree: BTreeRootMinimumDegree;
+  readonly minimumDegree: BTreeRootMinimumDegree;
 };
 
 export * as BTreeRootMethod from "./method";

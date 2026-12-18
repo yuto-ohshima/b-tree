@@ -14,6 +14,6 @@ import { binarySearch } from "./_";
  */
 export const lowerBound =
   (key: BTreeNodeKey) =>
-  (keys: Array<BTreeNodeKey>): number => {
+  (keys: ReadonlyArray<BTreeNodeKey>): number => {
     return binarySearch(keys, key)(0, keys.length);
   };

@@ -9,19 +9,19 @@ type Result<V> = {
   /**
    * 真ん中のキー。親に上げる
    */
-  middleKey: BaseData.BTreeNodeKey;
+  readonly middleKey: BaseData.BTreeNodeKey;
   /**
    * 真ん中のキーに対応する値
    */
-  middleValue: V;
+  readonly middleValue: V;
   /**
    * 真ん中より左のキー・値・子を持つノード
    */
-  left: BTreeNode<V>;
+  readonly left: BTreeNode<V>;
   /**
    * 真ん中より右のキー・値・子を持つノード
    */
-  right: BTreeNode<V>;
+  readonly right: BTreeNode<V>;
 };
 
 /**
