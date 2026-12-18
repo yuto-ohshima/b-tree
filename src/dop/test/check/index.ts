@@ -1,4 +1,4 @@
-import type { BTreeNode, BTreeNodeKey, BTreeRoot } from "@dop-with-ddd/domain";
+import type { BTree, BTreeNode, Key } from "@dop";
 
 /**
  * B-tree の条件を満たしているか確かめ、満たしていなければ例外を投げる
@@ -8,7 +8,7 @@ import type { BTreeNode, BTreeNodeKey, BTreeRoot } from "@dop-with-ddd/domain";
  * - 葉でなければ子が keys.length + 1 個ある
  * - すべての葉が同じ深さにある
  */
-export const check = <V>(tree: BTreeRoot<V>): void => {
+export const check = <V>(tree: BTree<V>): void => {
   const t = tree.minimumDegree;
   const depths = new Set<number>();
   const assert = (ok: boolean, message: string): void => {
@@ -17,8 +17,8 @@ export const check = <V>(tree: BTreeRoot<V>): void => {
 
   const visit = (
     node: BTreeNode<V>,
-    lo: BTreeNodeKey | undefined,
-    hi: BTreeNodeKey | undefined,
+    lo: Key | undefined,
+    hi: Key | undefined,
     depth: number,
     isRoot: boolean,
   ): void => {

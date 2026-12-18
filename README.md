@@ -18,7 +18,7 @@ pnpm install   # 依存パッケージを入れる
 CLI は実装ごとに分かれています。
 
 ```sh
-pnpm start:dop        # dop 版（src/dop-with-ddd）を、最小次数 t = 2 で起動
+pnpm start:dop        # dop 版（src/dop）を、最小次数 t = 2 で起動
 pnpm start:oop        # oop 版（src/oop）を、最小次数 t = 2 で起動
 pnpm start:dop -t 3   # 最小次数を指定して起動（--degree 3 でも可。oop 版も同じ）
 ```
@@ -77,22 +77,18 @@ four
 
 ## コードから使う
 
-`BTreeRootMethod` の関数は、最後に木を受け取ります（data-last）。そのため、操作を並べて順に適用できます。
+dop 版の関数は、最後に木を受け取ります（data-last）。そのため、操作を並べて順に適用できます。
 
 ```ts
-import { BTreeRootMethod } from "@dop-with-ddd/domain";
+import { init, insert, remove, search } from "@dop";
 
-const tree = [
-  BTreeRootMethod.insert(10, "ten"),
-  BTreeRootMethod.insert(20, "twenty"),
-  BTreeRootMethod.remove(10),
-].reduce(
+const tree = [insert(10, "ten"), insert(20, "twenty"), remove(10)].reduce(
   (acc, op) => op(acc),
-  BTreeRootMethod.init<string>({ minimumDegree: 2 }),
+  init<string>({ minimumDegree: 2 }),
 );
 
-BTreeRootMethod.search(20)(tree); // "twenty"
-BTreeRootMethod.search(10)(tree); // undefined
+search(20)(tree); // "twenty"
+search(10)(tree); // undefined
 ```
 
 | 関数                         | 動作                                                      |
@@ -116,12 +112,11 @@ BTreeRootMethod.search(10)(tree); // undefined
 
 ```
 src/
-├── dop-with-ddd/    データ指向プログラミング + DDD で書いた実装
+├── dop/             データ指向プログラミングで書いた実装
 │   ├── main.ts      CLI（pnpm start:dop）
-│   ├── domain/
-│   │   ├── base-data/   キー・最小次数など、値の型と関数
-│   │   ├── base-object/ ノード（BTreeNode）と、ノードに対する操作
-│   │   └── entity/      木全体（BTreeRoot）と、利用者向けの操作
+│   ├── b-tree/      木全体（BTree）。利用者向けの init / insert / remove / search
+│   ├── b-tree-node/ ノード（BTreeNode）と、ノードに対する関数
+│   ├── key/         キーと、比較・二分探索の関数
 │   └── test/        テスト用のツール（B-tree の条件を確かめる check など）
 ├── oop/             オブジェクト指向で書いた実装
 │   ├── main.ts      CLI（pnpm start:oop）
@@ -133,8 +128,8 @@ src/
 
 - 実装はパラダイムごとにディレクトリを分けています。テストも、それぞれのディレクトリの中に置きます。
 - テストは、テスト対象と同じディレクトリに `index.test.ts` として置いています。
-- `_/` の下は、その親のディレクトリだけが使う内部用の関数です。
-- import は、配下と並列のディレクトリなら相対パス、それより遠いものは `@dop-with-ddd/...` / `@oop/...` / `@util` の別名で書きます。
+- dop 版は、扱うデータ（木・ノード・キー）ごとにディレクトリを分け、その中でデータの型を `data/`、データを扱う関数を `function/` に分けています。外から使わない関数は export していません。
+- import は、配下と並列のディレクトリなら相対パス、それより遠いものは `@dop` / `@oop/...` / `@util` の別名で書きます。
 
 ## 実装の方針
 

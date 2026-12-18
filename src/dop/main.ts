@@ -1,7 +1,7 @@
 import { createInterface } from "node:readline";
 import { parseArgs } from "node:util";
-import type { BTreeNode, BTreeRoot } from "./domain";
-import { BTreeRootMethod } from "./domain";
+import { type BTree, init, insert, remove, search } from "./b-tree";
+import type { BTreeNode } from "./b-tree-node";
 
 /**
  * コマンドを1つ実行した結果
@@ -10,7 +10,7 @@ type Result = {
   /**
    * コマンドを実行した後の木
    */
-  tree: BTreeRoot<string>;
+  tree: BTree<string>;
   /**
    * 画面に出す文字列。何も出さないときは空文字
    */
@@ -55,7 +55,7 @@ const format = <V>(node: BTreeNode<V>, depth: number): Array<string> => [
  */
 const execute =
   (line: string) =>
-  (tree: BTreeRoot<string>): Result => {
+  (tree: BTree<string>): Result => {
     const [command = "", ...args] = line.trim().split(/\s+/);
 
     switch (command) {
@@ -69,20 +69,20 @@ const execute =
           throw new Error("value を指定してください: insert <key> <value>");
         }
         return {
-          tree: BTreeRootMethod.insert(key, value)(tree),
+          tree: insert(key, value)(tree),
           output: `${key} に ${value} を入れました`,
         };
       }
       case "remove": {
         const key = parseKey(args[0]);
         return {
-          tree: BTreeRootMethod.remove(key)(tree),
+          tree: remove(key)(tree),
           output: `${key} を取り除きました`,
         };
       }
       case "search": {
         const key = parseKey(args[0]);
-        const value = BTreeRootMethod.search(key)(tree);
+        const value = search(key)(tree);
         return {
           tree,
           output: value === undefined ? `${key} は見つかりません` : value,
@@ -107,7 +107,7 @@ const main = async (): Promise<void> => {
     },
   });
 
-  let tree = BTreeRootMethod.init<string>({
+  let tree = init<string>({
     minimumDegree: Number(values.degree),
   });
 

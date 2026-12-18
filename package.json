@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start:dop": "tsx src/dop-with-ddd/main.ts",
+    "start:dop": "tsx src/dop/main.ts",
     "start:oop": "tsx src/oop/main.ts",
     "typecheck": "tsc --noEmit",
     "lint": "biome check .",
