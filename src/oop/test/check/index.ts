@@ -1,5 +1,5 @@
 import type { BTree } from "@oop/b-tree";
-import type { BTreeNode } from "@oop/b-tree-node";
+import type { ReadonlyBTreeNode } from "@oop/b-tree-node";
 
 /**
  * B-tree の条件を満たしているか確かめ、満たしていなければ例外を投げる
@@ -17,7 +17,7 @@ export const check = <V>(tree: BTree<V>): void => {
   };
 
   const visit = (
-    node: BTreeNode<V>,
+    node: ReadonlyBTreeNode<V>,
     lo: number | undefined,
     hi: number | undefined,
     depth: number,

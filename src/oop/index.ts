@@ -1,2 +1,2 @@
 export { BTree } from "./b-tree";
-export type { BTreeNode } from "./b-tree-node";
+export type { ReadonlyBTreeNode } from "./b-tree-node";

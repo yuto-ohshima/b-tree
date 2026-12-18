@@ -1,4 +1,4 @@
-import { BTreeNode } from "../b-tree-node";
+import { BTreeNode, type ReadonlyBTreeNode } from "../b-tree-node";
 
 /**
  * 最小次数の下限
@@ -34,8 +34,10 @@ export class BTree<V> {
 
   /**
    * 根ノード。木の形を確かめたり表示したりするときに使う
+   *
+   * 読むだけの型で返すので、外から木を書き換えることはできない。
    */
-  get root(): BTreeNode<V> {
+  get root(): ReadonlyBTreeNode<V> {
     return this.rootNode;
   }
 
@@ -56,10 +58,7 @@ export class BTree<V> {
      * 根が満杯なら、新しい根の下で分割してから入れる（木が1段高くなる）
      */
     if (this.rootNode.isFull) {
-      const newRoot = new BTreeNode<V>(this.minimumDegree);
-      newRoot.children.push(this.rootNode);
-      newRoot.splitChild(0);
-      this.rootNode = newRoot;
+      this.rootNode = BTreeNode.growRoot(this.rootNode);
     }
     this.rootNode.insertNonFull(key, value);
   }
