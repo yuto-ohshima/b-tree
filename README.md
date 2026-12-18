@@ -15,11 +15,15 @@ pnpm install   # 依存パッケージを入れる
 
 ## チュートリアル: CLI で B-tree を動かす
 
+CLI は実装ごとに分かれています。
+
 ```sh
-pnpm start         # 最小次数 t = 2 で起動
-pnpm start -t 3    # 最小次数を指定して起動（--degree 3 でも可）
-pnpm start -p oop  # oop 版の実装で起動（--paradigm oop でも可。省略すると dop 版）
+pnpm start:dop        # dop 版（src/dop-with-ddd）を、最小次数 t = 2 で起動
+pnpm start:oop        # oop 版（src/oop）を、最小次数 t = 2 で起動
+pnpm start:dop -t 3   # 最小次数を指定して起動（--degree 3 でも可。oop 版も同じ）
 ```
+
+コマンドはどちらも同じです。ただし、ノードを分割するタイミングが違うため、同じ操作をしても木の形が変わることがあります。dop 版は葉まで下りてから、あふれたノードを分割します。oop 版は、下りる前に満杯のノードを分割します。以下の例は dop 版のものです。
 
 最小次数 t は、ノードが持てるキーの数を決めます。根以外のノードは、キーを t - 1 個以上 2t - 1 個以下持ちます。
 
@@ -112,14 +116,15 @@ BTreeRootMethod.search(10)(tree); // undefined
 
 ```
 src/
-├── main.ts          CLI
 ├── dop-with-ddd/    データ指向プログラミング + DDD で書いた実装
+│   ├── main.ts      CLI（pnpm start:dop）
 │   ├── domain/
 │   │   ├── base-data/   キー・最小次数など、値の型と関数
 │   │   ├── base-object/ ノード（BTreeNode）と、ノードに対する操作
 │   │   └── entity/      木全体（BTreeRoot）と、利用者向けの操作
 │   └── test/        テスト用のツール（B-tree の条件を確かめる check など）
 ├── oop/             オブジェクト指向で書いた実装
+│   ├── main.ts      CLI（pnpm start:oop）
 │   ├── b-tree/      木全体（BTree クラス）と、利用者向けの操作
 │   ├── b-tree-node/ ノード（BTreeNode クラス）と、ノードに対する操作
 │   └── test/        テスト用のツール（B-tree の条件を確かめる check など）

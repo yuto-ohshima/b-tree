@@ -1,94 +1,7 @@
 import { createInterface } from "node:readline";
 import { parseArgs } from "node:util";
-import type { BTreeRoot } from "@dop-with-ddd/domain";
-import { BTreeRootMethod } from "@dop-with-ddd/domain";
-import { BTree } from "@oop/b-tree";
-
-/**
- * 使える実装の種類
- *
- * - dop: データ指向プログラミング + DDD で書いた実装（src/dop-with-ddd）
- * - oop: オブジェクト指向で書いた実装（src/oop）
- */
-type Paradigm = "dop" | "oop";
-
-/**
- * 木の形を表示するために読むノード
- */
-type PrintableNode = {
-  readonly keys: ReadonlyArray<number>;
-  readonly children: ReadonlyArray<PrintableNode>;
-};
-
-/**
- * CLI から使う B-tree の操作
- *
- * dop 版（新しい木を返す）と oop 版（木自身を書き換える）の違いをここで吸収する。
- * どちらの実装でも、操作の後の木を返す。
- */
-type Tree = {
-  readonly paradigm: Paradigm;
-  readonly minimumDegree: number;
-  readonly root: PrintableNode;
-  insert: (key: number, value: string) => Tree;
-  remove: (key: number) => Tree;
-  search: (key: number) => string | undefined;
-};
-
-/**
- * dop 版の木を、CLI から使う形に包む
- */
-const fromDop = (tree: BTreeRoot<string>): Tree => ({
-  paradigm: "dop",
-  minimumDegree: tree.minimumDegree,
-  root: tree.root,
-  insert: (key, value) => fromDop(BTreeRootMethod.insert(key, value)(tree)),
-  remove: (key) => fromDop(BTreeRootMethod.remove(key)(tree)),
-  search: (key) => BTreeRootMethod.search(key)(tree),
-});
-
-/**
- * oop 版の木を、CLI から使う形に包む
- *
- * 操作のたびに包み直して、書き換わった後の根を読む。
- */
-const fromOop = (tree: BTree<string>): Tree => ({
-  paradigm: "oop",
-  minimumDegree: tree.minimumDegree,
-  root: tree.root,
-  insert: (key, value) => {
-    tree.insert(key, value);
-    return fromOop(tree);
-  },
-  remove: (key) => {
-    tree.remove(key);
-    return fromOop(tree);
-  },
-  search: (key) => tree.search(key),
-});
-
-/**
- * 文字列を実装の種類として読む
- *
- * @throws {Error} dop でも oop でもないとき
- */
-const parseParadigm = (raw: string): Paradigm => {
-  if (raw === "dop" || raw === "oop") {
-    return raw;
-  }
-  throw new Error(`実装は dop か oop で指定してください: ${raw}`);
-};
-
-/**
- * 指定された実装で、空の木を作る
- *
- * @throws {Error} 最小次数が2以上の整数でないとき
- */
-const createTree = (paradigm: Paradigm, minimumDegree: number): Tree => {
-  return paradigm === "oop"
-    ? fromOop(new BTree<string>(minimumDegree))
-    : fromDop(BTreeRootMethod.init<string>({ minimumDegree }));
-};
+import type { BTreeNode, BTreeRoot } from "./domain";
+import { BTreeRootMethod } from "./domain";
 
 /**
  * コマンドを1つ実行した結果
@@ -97,7 +10,7 @@ type Result = {
   /**
    * コマンドを実行した後の木
    */
-  tree: Tree;
+  tree: BTreeRoot<string>;
   /**
    * 画面に出す文字列。何も出さないときは空文字
    */
@@ -130,7 +43,7 @@ const parseKey = (raw: string | undefined): number => {
 /**
  * ノードとその子孫を、深さに応じて字下げした行の配列にする
  */
-const format = (node: PrintableNode, depth: number): Array<string> => [
+const format = <V>(node: BTreeNode<V>, depth: number): Array<string> => [
   `${"  ".repeat(depth)}[${node.keys.join(", ")}]`,
   ...node.children.flatMap((child) => format(child, depth + 1)),
 ];
@@ -142,7 +55,7 @@ const format = (node: PrintableNode, depth: number): Array<string> => [
  */
 const execute =
   (line: string) =>
-  (tree: Tree): Result => {
+  (tree: BTreeRoot<string>): Result => {
     const [command = "", ...args] = line.trim().split(/\s+/);
 
     switch (command) {
@@ -156,20 +69,20 @@ const execute =
           throw new Error("value を指定してください: insert <key> <value>");
         }
         return {
-          tree: tree.insert(key, value),
+          tree: BTreeRootMethod.insert(key, value)(tree),
           output: `${key} に ${value} を入れました`,
         };
       }
       case "remove": {
         const key = parseKey(args[0]);
         return {
-          tree: tree.remove(key),
+          tree: BTreeRootMethod.remove(key)(tree),
           output: `${key} を取り除きました`,
         };
       }
       case "search": {
         const key = parseKey(args[0]);
-        const value = tree.search(key);
+        const value = BTreeRootMethod.search(key)(tree);
         return {
           tree,
           output: value === undefined ? `${key} は見つかりません` : value,
@@ -191,15 +104,16 @@ const main = async (): Promise<void> => {
   const { values } = parseArgs({
     options: {
       degree: { type: "string", short: "t", default: "2" },
-      paradigm: { type: "string", short: "p", default: "dop" },
     },
   });
 
-  let tree = createTree(parseParadigm(values.paradigm), Number(values.degree));
+  let tree = BTreeRootMethod.init<string>({
+    minimumDegree: Number(values.degree),
+  });
 
   const rl = createInterface({ input: process.stdin, output: process.stdout });
   console.log(
-    `B-tree（実装 ${tree.paradigm}、最小次数 ${tree.minimumDegree}）。help でコマンド一覧を表示します。`,
+    `B-tree dop 版（最小次数 ${tree.minimumDegree}）。help でコマンド一覧を表示します。`,
   );
   rl.setPrompt("> ");
   rl.prompt();
