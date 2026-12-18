@@ -1,5 +1,5 @@
+import { check, entries, random } from "@dop/test";
 import { describe, expect, test } from "vitest";
-import { check, entries, random } from "../test";
 import { init, insert, remove, search } from ".";
 
 describe("init", () => {

@@ -1,9 +1,9 @@
-import type { BTreeNode } from "../../b-tree-node/data";
+import type { BTreeNode } from "@dop/b-tree-node/data";
 
 /**
  * B-tree 全体。根ノードと最小次数を持つ
  *
- * ただのデータで、振る舞いは持たない。このデータを扱う関数は function/ にあり、どれも元の木を書き換えずに新しい木を返す。
+ * ただのデータで、振る舞いは持たない。このデータを扱う関数は method/ にあり、どれも元の木を書き換えずに新しい木を返す。
  */
 export type BTree<V> = {
   /**

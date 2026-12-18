@@ -1,9 +1,9 @@
-import type { Key } from "../../key/data";
+import type { Key } from "@dop/key/data";
 
 /**
  * B-tree のノード
  *
- * ただのデータで、振る舞いは持たない。このデータを扱う関数は function/ にあり、どれも元のノードを書き換えずに新しいノードを返す。
+ * ただのデータで、振る舞いは持たない。このデータを扱う関数は method/ にあり、どれも元のノードを書き換えずに新しいノードを返す。
  */
 export type BTreeNode<V> = {
   /**
