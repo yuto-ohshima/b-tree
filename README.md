@@ -119,7 +119,10 @@ src/
 │   │   ├── base-object/ ノード（BTreeNode）と、ノードに対する操作
 │   │   └── entity/      木全体（BTreeRoot）と、利用者向けの操作
 │   └── test/        テスト用のツール（B-tree の条件を確かめる check など）
-├── oop/             オブジェクト指向で書いた実装（これから追加）
+├── oop/             オブジェクト指向で書いた実装
+│   ├── b-tree/      木全体（BTree クラス）と、利用者向けの操作
+│   ├── b-tree-node/ ノード（BTreeNode クラス）と、ノードに対する操作
+│   └── test/        テスト用のツール（B-tree の条件を確かめる check など）
 └── util/            配列の要素を安全に取り出す elementAt など（両方の実装で共通）
 ```
 
