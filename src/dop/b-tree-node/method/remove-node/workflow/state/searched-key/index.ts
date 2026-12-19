@@ -7,16 +7,6 @@ import type {
 import type { Key } from "@dop/key";
 
 /**
- * このノードで key を探した結果
- * 4つのどれかで、どれかによって消し方が決まる
- */
-type SearchedKey<V> =
-  | FoundInLeaf<V>
-  | FoundInInternal<V>
-  | DelegatedToChild<V>
-  | NotFound<V>;
-
-/**
  * 葉で key を見つけた
  */
 type FoundInLeaf<V> = {
@@ -78,6 +68,16 @@ type NotFound<V> = {
   readonly kind: "not-found";
   readonly node: LeafBTreeNode<V>;
 };
+
+/**
+ * このノードで key を探した結果
+ * 4つのどれかで、どれかによって消し方が決まる
+ */
+type SearchedKey<V> =
+  | FoundInLeaf<V>
+  | FoundInInternal<V>
+  | DelegatedToChild<V>
+  | NotFound<V>;
 
 export type {
   DelegatedToChild,

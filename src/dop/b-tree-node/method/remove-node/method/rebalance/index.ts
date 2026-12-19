@@ -1,9 +1,11 @@
 import type { Parts } from "@dop/b-tree-node/data";
 import { elementAt } from "@util";
-import { borrowFromLeft } from "../borrow-from-left";
-import { borrowFromRight } from "../borrow-from-right";
-import { canLend } from "../can-lend";
-import { mergeChildren } from "../merge-children";
+import {
+  borrowFromLeft,
+  borrowFromRight,
+  canLend,
+  mergeChildren,
+} from "./method";
 
 /**
  * キーが足りなくなった children[i]（short）を、兄弟から借りるか併合して直す

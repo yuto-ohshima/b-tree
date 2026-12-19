@@ -1,17 +1,17 @@
 import type { BTreeNode } from "@dop/b-tree-node/data";
 import type { Key } from "@dop/key";
 import { Result } from "@praha/byethrow";
-import { checkBalance, removeKey, searchKey } from "./method";
-import type { CheckedNode, RemoveNodeError } from "./state";
+import type { CheckedNode, RemoveNodeError } from "./workflow";
+import { toCheckedNode, toRemovedNode, toSearchedKey } from "./workflow";
 
 /**
  * ノードとその子孫から key を取り除く
  *
- * 次の3つの段階を順に進める（状態の型は state/ にある）
+ * 次の3つの段階を順に進める（状態と、状態を移す関数は workflow/ にある）
  * どの段階も Result を返し、失敗したらそこで止まって失敗を返す
- * 1. key を探す（searchKey）→ 探した結果（SearchedKey）
- * 2. key を消す（removeKey）→ 消した後のノード（RemovedNode）
- * 3. 足りているか確かめる（checkBalance）→ 確かめたノード（CheckedNode）
+ * 1. key を探す（toSearchedKey）→ 探した結果（SearchedKey）
+ * 2. key を消す（toRemovedNode）→ 消した後のノード（RemovedNode）
+ * 3. 足りているか確かめる（toCheckedNode）→ 確かめたノード（CheckedNode）
  *
  * 子のキーが足りなくなったら、このノードが直す
  * このノード自身のキーが足りなくなったら underflowed で知らせる（直すのは親の責務）
@@ -44,9 +44,9 @@ export const removeNode =
   (minimumDegree: number, key: Key) =>
   <V>(node: BTreeNode<V>): Result.Result<CheckedNode<V>, RemoveNodeError> => {
     return Result.pipe(
-      searchKey(key)(node),
-      Result.andThen(removeKey<V>(minimumDegree, removeNode)),
-      Result.andThen(checkBalance<V>(minimumDegree)),
+      toSearchedKey(key)(node),
+      Result.andThen(toRemovedNode<V>(minimumDegree, removeNode)),
+      Result.andThen(toCheckedNode<V>(minimumDegree)),
     );
   };
 
@@ -62,4 +62,4 @@ export type {
   RemoveNodeError,
   SearchedKey,
   UnderflowedNode,
-} from "./state";
+} from "./workflow/state";

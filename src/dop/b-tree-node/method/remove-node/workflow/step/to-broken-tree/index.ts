@@ -1,4 +1,4 @@
-import type { BrokenTree } from "@dop/b-tree-node/method/remove-node/state";
+import type { BrokenTree } from "@dop/b-tree-node/method/remove-node/workflow/state";
 
 /**
  * 投げられた例外を、木が壊れていたという失敗の値にする

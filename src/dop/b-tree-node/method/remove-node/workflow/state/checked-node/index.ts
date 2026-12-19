@@ -2,12 +2,6 @@ import type { BTreeNode } from "@dop/b-tree-node/data";
 import type { RemovedNode } from "../removed-node";
 
 /**
- * key を消した後、キーが足りているか確かめたノード
- * 下限を保ったか、下限を下回ったかのどちらか
- */
-type CheckedNode<V> = BalancedNode<V> | UnderflowedNode<V>;
-
-/**
  * キーの数が下限（t - 1 個）以上を保った
  */
 type BalancedNode<V> = {
@@ -24,5 +18,11 @@ type UnderflowedNode<V> = {
   readonly kind: "underflowed";
   readonly removed: RemovedNode<V>;
 };
+
+/**
+ * key を消した後、キーが足りているか確かめたノード
+ * 下限を保ったか、下限を下回ったかのどちらか
+ */
+type CheckedNode<V> = BalancedNode<V> | UnderflowedNode<V>;
 
 export type { BalancedNode, CheckedNode, UnderflowedNode };

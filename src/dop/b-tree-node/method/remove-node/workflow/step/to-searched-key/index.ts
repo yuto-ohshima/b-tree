@@ -1,12 +1,12 @@
 import type { BTreeNode } from "@dop/b-tree-node/data";
+import { rightmostLeaf } from "@dop/b-tree-node/method/remove-node/method";
 import type {
   RemoveNodeError,
   SearchedKey,
-} from "@dop/b-tree-node/method/remove-node/state";
+} from "@dop/b-tree-node/method/remove-node/workflow/state";
 import { equal, type Key, lowerBound } from "@dop/key";
 import { Result } from "@praha/byethrow";
 import { elementAt } from "@util";
-import { rightmostLeaf } from "../rightmost-leaf";
 import { toBrokenTree } from "../to-broken-tree";
 
 /**
@@ -19,16 +19,16 @@ import { toBrokenTree } from "../to-broken-tree";
  * //        [3]
  * //    ┌────┴───┐
  * // [1 | 2]    [4]
- * searchKey(3)(根);
+ * toSearchedKey(3)(根);
  * // => 成功 { kind: "found-in-internal", index: 0, child: [1 | 2], predecessor: 2 }
- * searchKey(4)(根);
+ * toSearchedKey(4)(根);
  * // => 成功 { kind: "delegated-to-child", key: 4, index: 1, child: [4] }
- * searchKey(1)([1 | 2]);
+ * toSearchedKey(1)([1 | 2]);
  * // => 成功 { kind: "found-in-leaf", index: 0 }
- * searchKey(9)([4]);
+ * toSearchedKey(9)([4]);
  * // => 成功 { kind: "not-found" }
  */
-export const searchKey =
+export const toSearchedKey =
   (key: Key) =>
   <V>(node: BTreeNode<V>): Result.Result<SearchedKey<V>, RemoveNodeError> => {
     return Result.try({

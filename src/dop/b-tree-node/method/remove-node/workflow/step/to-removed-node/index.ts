@@ -4,15 +4,15 @@ import type {
   RemovedNode,
   RemoveNodeError,
   SearchedKey,
-} from "@dop/b-tree-node/method/remove-node/state";
+} from "@dop/b-tree-node/method/remove-node/workflow/state";
 import { toParts } from "@dop/b-tree-node/method/to-parts";
 import type { Key } from "@dop/key";
 import { Result } from "@praha/byethrow";
-import { absorbRemoved } from "../absorb-removed";
+import { toAbsorbedParent } from "../to-absorbed-parent";
 
 /**
  * 子から key を消す関数（removeNode を受け取る）
- * removeKey から removeNode を import すると循環するので、引数で受け取る
+ * toRemovedNode から removeNode を import すると循環するので、引数で受け取る
  */
 type RemoveFromChild = (
   minimumDegree: number,
@@ -28,26 +28,26 @@ type RemoveFromChild = (
  * // t = 2、[1 | 2] はキー 1 と 2 を持つノード（値は省略）
  *
  * // 葉で見つけた：その組を消す
- * removeKey(2, removeNode)({ kind: "found-in-leaf", node: [1 | 2], index: 0 });
+ * toRemovedNode(2, removeNode)({ kind: "found-in-leaf", node: [1 | 2], index: 0 });
  * // => 成功 { entries: [2], children: [] }
  *
  * // 内部ノードで見つけた：直前の組 2 を 3 の位置に移し、左の子から 2 を消す
  * //        [3]                 [2]
  * //    ┌────┴───┐     →     ┌──┴──┐
  * // [1 | 2]    [4]         [1]   [4]
- * removeKey(2, removeNode)(searchKey(3)(根) の成功の値);
+ * toRemovedNode(2, removeNode)(toSearchedKey(3)(根) の成功の値);
  *
  * // 子に任せた：右の子 [4] から 4 を消し、空になった子を左の兄弟から借りて直す
  * //        [3]                 [2]
  * //    ┌────┴───┐     →     ┌──┴──┐
  * // [1 | 2]    [4]         [1]   [3]
- * removeKey(2, removeNode)(searchKey(4)(根) の成功の値);
+ * toRemovedNode(2, removeNode)(toSearchedKey(4)(根) の成功の値);
  *
  * // 見つからなかった：何も変えない
- * removeKey(2, removeNode)({ kind: "not-found", node: [4] });
+ * toRemovedNode(2, removeNode)({ kind: "not-found", node: [4] });
  * // => 成功 { entries: [4], children: [] }
  */
-export const removeKey =
+export const toRemovedNode =
   <V>(minimumDegree: number, removeFromChild: RemoveFromChild) =>
   (
     searched: SearchedKey<V>,
@@ -65,7 +65,7 @@ export const removeKey =
             searched.predecessor.key,
           )(searched.child),
           Result.andThen((checked: CheckedNode<V>) =>
-            absorbRemoved(
+            toAbsorbedParent(
               minimumDegree,
               searched.index,
               checked,
@@ -82,7 +82,7 @@ export const removeKey =
         return Result.pipe(
           removeFromChild(minimumDegree, searched.key)(searched.child),
           Result.andThen((checked: CheckedNode<V>) =>
-            absorbRemoved(
+            toAbsorbedParent(
               minimumDegree,
               searched.index,
               checked,
