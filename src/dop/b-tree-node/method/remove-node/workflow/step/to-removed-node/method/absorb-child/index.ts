@@ -1,6 +1,6 @@
 import type { Parts } from "@dop/b-tree-node/data";
 import { rebalance } from "@dop/b-tree-node/method/remove-node/method";
-import { toBrokenTree } from "@dop/b-tree-node/method/remove-node/workflow/method";
+import { brokenTreeFrom } from "@dop/b-tree-node/method/remove-node/workflow/method";
 import type {
   CheckedNode,
   RemoveNodeError,
@@ -15,15 +15,15 @@ import { Result } from "@praha/byethrow";
  *
  * @example
  * // 子が下限を保っていれば、children[i] を入れ替えるだけ
- * toAbsorbedParent(2, 1, { kind: "balanced", node: [4 | 5] })(parts);
+ * absorbChild(2, 1, { kind: "balanced", node: [4 | 5] })(parts);
  *
  * // 子が下限を下回っていれば、rebalance で直す
  * //        [3]                            [2]
  * //    ┌────┴───┐   → 子 [4] の 4 を消す  ┌──┴──┐
  * // [1 | 2]    [4]     （空になった）     [1]   [3]
- * toAbsorbedParent(2, 1, { kind: "underflowed", removed: { entries: [], children: [] } })(parts);
+ * absorbChild(2, 1, { kind: "underflowed", removed: { entries: [], children: [] } })(parts);
  */
-export const toAbsorbedParent =
+export const absorbChild =
   <V>(minimumDegree: number, i: number, child: CheckedNode<V>) =>
   (parts: Parts<V>): Result.Result<Parts<V>, RemoveNodeError> => {
     if (child.kind === "balanced") {
@@ -34,6 +34,6 @@ export const toAbsorbedParent =
     }
     return Result.try({
       try: () => rebalance(minimumDegree, i, child.removed)(parts),
-      catch: toBrokenTree,
+      catch: brokenTreeFrom,
     });
   };

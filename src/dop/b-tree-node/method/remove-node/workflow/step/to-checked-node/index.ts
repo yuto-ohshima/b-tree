@@ -1,6 +1,6 @@
 import { buildNode } from "@dop/b-tree-node/method/build-node";
 import { isUnderflow } from "@dop/b-tree-node/method/remove-node/method";
-import { toBrokenTree } from "@dop/b-tree-node/method/remove-node/workflow/method";
+import { brokenTreeFrom } from "@dop/b-tree-node/method/remove-node/workflow/method";
 import type {
   CheckedNode,
   RemovedNode,
@@ -31,6 +31,6 @@ export const toCheckedNode =
         kind: "balanced",
         node: buildNode(removed),
       }),
-      catch: toBrokenTree,
+      catch: brokenTreeFrom,
     });
   };

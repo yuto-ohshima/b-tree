@@ -1,1 +1,1 @@
-export * from "./to-absorbed-parent";
+export * from "./absorb-child";

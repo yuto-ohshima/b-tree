@@ -8,7 +8,7 @@ import type {
 import { toParts } from "@dop/b-tree-node/method/to-parts";
 import type { Key } from "@dop/key";
 import { Result } from "@praha/byethrow";
-import { toAbsorbedParent } from "./method";
+import { absorbChild } from "./method";
 
 /**
  * 子から key を消す関数（removeNode を受け取る）
@@ -65,7 +65,7 @@ export const toRemovedNode =
             searched.predecessor.key,
           )(searched.child),
           Result.andThen((checked: CheckedNode<V>) =>
-            toAbsorbedParent(
+            absorbChild(
               minimumDegree,
               searched.index,
               checked,
@@ -82,7 +82,7 @@ export const toRemovedNode =
         return Result.pipe(
           removeFromChild(minimumDegree, searched.key)(searched.child),
           Result.andThen((checked: CheckedNode<V>) =>
-            toAbsorbedParent(
+            absorbChild(
               minimumDegree,
               searched.index,
               checked,

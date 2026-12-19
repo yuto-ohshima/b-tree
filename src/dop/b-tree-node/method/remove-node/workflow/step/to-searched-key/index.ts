@@ -1,6 +1,6 @@
 import type { BTreeNode } from "@dop/b-tree-node/data";
 import { rightmostLeaf } from "@dop/b-tree-node/method/remove-node/method";
-import { toBrokenTree } from "@dop/b-tree-node/method/remove-node/workflow/method";
+import { brokenTreeFrom } from "@dop/b-tree-node/method/remove-node/workflow/method";
 import type {
   RemoveNodeError,
   SearchedKey,
@@ -55,6 +55,6 @@ export const toSearchedKey =
           predecessor: elementAt(leaf.entries.length - 1)(leaf.entries),
         };
       },
-      catch: toBrokenTree,
+      catch: brokenTreeFrom,
     });
   };
