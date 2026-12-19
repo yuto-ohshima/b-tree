@@ -2,7 +2,8 @@
  * 文字列を整数として読む
  *
  * @param label エラーメッセージに出す、読んでいる値の名前（例: キー）
- * @param raw 読む文字列。指定されなかったときは undefined
+ * @param raw 読む文字列
+ * 指定されなかったときは undefined
  *
  * @returns 読んだ整数
  *

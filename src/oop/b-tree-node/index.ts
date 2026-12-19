@@ -3,9 +3,10 @@ import { elementAt } from "@util";
 /**
  * 外から読むだけのノード
  *
- * 木の形を確かめたり表示したりするときに使う。これを通してノードを書き換えることはできない。
+ * 木の形を確かめたり表示したりするときに使う
+ * これを通してノードを書き換えることはできない
  */
-export type ReadonlyBTreeNode<V> = {
+type ReadonlyBTreeNode<V> = {
   readonly keys: ReadonlyArray<number>;
   readonly values: ReadonlyArray<V>;
   readonly children: ReadonlyArray<ReadonlyBTreeNode<V>>;
@@ -13,13 +14,51 @@ export type ReadonlyBTreeNode<V> = {
 };
 
 /**
+ * あふれたノードを2つに分けた結果
+ *
+ * 分けたノード自身は左半分になり、真ん中のキーと右半分をこれで親に渡す
+ */
+type Split<V> = {
+  /**
+   * 真ん中のキー
+   * 親に上げる
+   */
+  readonly middleKey: number;
+  /**
+   * 真ん中のキーに対応する値
+   */
+  readonly middleValue: V;
+  /**
+   * 真ん中より右のキー・値・子を持つノード
+   */
+  readonly right: BTreeNode<V>;
+};
+
+/**
+ * ノードとその子孫から消した結果
+ */
+type Removal = {
+  /**
+   * key があって取り除いたら true
+   */
+  readonly removed: boolean;
+  /**
+   * キーが下限（t - 1 個）を下回ったら true
+   * 兄弟を知っている親が直す
+   */
+  readonly short: boolean;
+};
+
+/**
  * B-tree のノード
  *
- * キーと値を昇順に持ち、葉でなければ keys.length + 1 個の子を持つ。
- * children[i] の下には、keys[i - 1] より大きく keys[i] より小さいキーが入る。
- * 操作はすべて、このノード自身（と子孫）を書き換える。
+ * キーと値を昇順に持ち、葉でなければ keys.length + 1 個の子を持つ
+ * children[i] の下には、keys[i - 1] より大きく keys[i] より小さいキーが入る
+ * 操作はすべて、このノード自身（と子孫）を書き換える
  *
- * BTree の内部でだけ使う。外には ReadonlyBTreeNode として見せる。
+ * BTree の内部でだけ使う
+ * 外には ReadonlyBTreeNode として見せる
+ * 最小次数は木全体で同じなので、ノードには持たせず、操作のたびに BTree から受け取る
  */
 export class BTreeNode<V> implements ReadonlyBTreeNode<V> {
   /**
@@ -31,23 +70,23 @@ export class BTreeNode<V> implements ReadonlyBTreeNode<V> {
    */
   private valueList: V[] = [];
   /**
-   * 子ノード。葉なら空
+   * 子ノード
+   * 葉なら空
    */
   private childList: BTreeNode<V>[] = [];
 
   /**
-   * @param minimumDegree 最小次数 t。キーの数は t - 1 〜 2t - 1 個（根だけ 0 個から）
+   * 分かれた根から、真ん中のキーだけを持つ新しい根を作る（木が1段高くなる）
+   *
+   * @param left 分かれた根（左半分になっている）
+   * @param split 分けた結果
    */
-  constructor(private readonly minimumDegree: number) {}
-
-  /**
-   * あふれた根 oldRoot を新しい根の下で分割し、新しい根を返す（木が1段高くなる）
-   */
-  static growRoot<V>(oldRoot: BTreeNode<V>): BTreeNode<V> {
-    const newRoot = new BTreeNode<V>(oldRoot.minimumDegree);
-    newRoot.childList.push(oldRoot);
-    newRoot.splitChild(0);
-    return newRoot;
+  static growRoot<V>(left: BTreeNode<V>, split: Split<V>): BTreeNode<V> {
+    const root = new BTreeNode<V>();
+    root.keyList = [split.middleKey];
+    root.valueList = [split.middleValue];
+    root.childList = [left, split.right];
+    return root;
   }
 
   /**
@@ -65,7 +104,8 @@ export class BTreeNode<V> implements ReadonlyBTreeNode<V> {
   }
 
   /**
-   * 子ノード。葉なら空
+   * 子ノード
+   * 葉なら空
    */
   get children(): ReadonlyArray<BTreeNode<V>> {
     return this.childList;
@@ -81,22 +121,22 @@ export class BTreeNode<V> implements ReadonlyBTreeNode<V> {
   /**
    * キーが上限（2t - 1 個）を超えていれば、あふれている
    */
-  get isOverflow(): boolean {
-    return this.keyList.length > 2 * this.minimumDegree - 1;
+  private isOverflow(minimumDegree: number): boolean {
+    return this.keyList.length > 2 * minimumDegree - 1;
   }
 
   /**
    * キーが下限（t - 1 個）を下回っていれば、足りない
    */
-  private get isUnderflow(): boolean {
-    return this.keyList.length < this.minimumDegree - 1;
+  private isUnderflow(minimumDegree: number): boolean {
+    return this.keyList.length < minimumDegree - 1;
   }
 
   /**
    * キーが t 個以上あれば、1個減っても下限（t - 1 個）を割らない
    */
-  private get canLend(): boolean {
-    return this.keyList.length >= this.minimumDegree;
+  private canLend(minimumDegree: number): boolean {
+    return this.keyList.length >= minimumDegree;
   }
 
   /**
@@ -117,107 +157,91 @@ export class BTreeNode<V> implements ReadonlyBTreeNode<V> {
   }
 
   /**
-   * key と value を、このノードとその子孫に入れる。key がすでにあれば値を置き換える
+   * key と value を、このノードとその子孫に入れる
+   * key がすでにあれば値を置き換える
    *
-   * 葉まで下りて入れ、戻る途中で、あふれた子を分割する。
-   * このノード自身はキーが上限より1個多くなることがあり、そのときの分割は親が行う。
+   * 葉まで下りて入れ、戻る途中で、子が分かれていたら取り込む
+   * 入れた結果このノードがあふれたら、自分を左半分にして、真ん中のキーと右半分を返す
+   * （取り込むのは親の責務）
+   * あふれたままにはしない
+   *
+   * @param minimumDegree 最小次数 t
+   *
+   * @returns 自分を分けたときは分けた結果、分けなかったときは undefined
    */
-  insert(key: number, value: V): void {
+  insert(key: number, value: V, minimumDegree: number): Split<V> | undefined {
     const i = this.lowerBound(key);
 
     /**
-     * key がすでにあるので、値だけを置き換える
+     * key がすでにあるので、値だけを置き換える（キーの数は変わらないので、あふれない）
      */
     if (this.keyList[i] === key) {
       this.valueList[i] = value;
-      return;
+      return undefined;
     }
-    /**
-     * 葉なので、i の位置にキーと値を差し込む
-     */
+
     if (this.isLeaf) {
+      /**
+       * 葉なので、i の位置にキーと値を差し込む
+       */
       this.keyList.splice(i, 0, key);
       this.valueList.splice(i, 0, value);
-      return;
+    } else {
+      /**
+       * children[i] に入れ、子が分かれたら取り込む
+       */
+      const split = this.child(i).insert(key, value, minimumDegree);
+      if (split !== undefined) {
+        this.absorbSplit(i, split);
+      }
     }
 
-    const target = this.child(i);
-    target.insert(key, value);
     /**
-     * 子があふれたので2つに分け、真ん中のキーをこのノードの i の位置に上げる
+     * あふれたら、自分を2つに分けて親に返す
      */
-    if (target.isOverflow) {
-      this.splitChild(i);
-    }
-  }
-
-  /**
-   * あふれた子 children[i] を左右に分け、真ん中のキーをこのノードの i の位置に上げる
-   */
-  private splitChild(i: number): void {
-    const left = this.child(i);
-    const right = new BTreeNode<V>(this.minimumDegree);
-    const mid = Math.floor(left.keyList.length / 2);
-    const [middleKey, middleValue] = left.entryAt(mid);
-
-    right.keyList = left.keyList.splice(mid + 1);
-    right.valueList = left.valueList.splice(mid + 1);
-    if (!left.isLeaf) {
-      right.childList = left.childList.splice(mid + 1);
-    }
-    /**
-     * left には真ん中のキーまでが残っているので、真ん中のキーを取り除く
-     */
-    left.keyList.pop();
-    left.valueList.pop();
-
-    this.keyList.splice(i, 0, middleKey);
-    this.valueList.splice(i, 0, middleValue);
-    this.childList.splice(i + 1, 0, right);
+    return this.isOverflow(minimumDegree) ? this.split() : undefined;
   }
 
   /**
    * key を、このノードとその子孫から取り除く
    *
-   * 葉まで下りて消し、戻る途中で、キーが足りなくなった子を兄弟から借りるか併合して直す。
-   * このノード自身はキーが下限より1個少なくなることがあり、そのときの補充は親が行う。
+   * 葉まで下りて消し、戻る途中で、キーが足りなくなった子を兄弟から借りるか併合して直す
+   * このノード自身のキーが足りなくなったら short で知らせる（直すのは親の責務）
    *
-   * @returns key があって取り除いたら true
+   * @param minimumDegree 最小次数 t
    */
-  remove(key: number): boolean {
+  remove(key: number, minimumDegree: number): Removal {
     const i = this.lowerBound(key);
 
     if (this.keyList[i] === key) {
-      /**
-       * 葉にあれば、i の位置のキーと値を消すだけで済む
-       */
       if (this.isLeaf) {
+        /**
+         * 葉にあれば、i の位置のキーと値を消すだけで済む
+         */
         this.removeFromLeaf(i);
-        return true;
+      } else {
+        /**
+         * 葉以外にあれば、直前のキー（左の子の下で一番大きいキー）を i の位置に移し、
+         * 左の子の下からそのキーを消す
+         */
+        const [predecessorKey, predecessorValue] = this.child(i).max();
+        this.keyList[i] = predecessorKey;
+        this.valueList[i] = predecessorValue;
+        this.removeFromChild(i, predecessorKey, minimumDegree);
       }
-      /**
-       * 葉以外にあれば、直前のキー（左の子の下で一番大きいキー）を i の位置に移し、
-       * 左の子の下からそのキーを消す。左の子のキーが足りなくなったら補う
-       */
-      const [predecessorKey, predecessorValue] = this.child(i).max();
-      this.keyList[i] = predecessorKey;
-      this.valueList[i] = predecessorValue;
-      this.child(i).remove(predecessorKey);
-      this.rebalance(i);
-      return true;
+      return { removed: true, short: this.isUnderflow(minimumDegree) };
     }
     /**
      * 葉まで来ても見つからないので、何もしない
      */
     if (this.isLeaf) {
-      return false;
+      return { removed: false, short: false };
     }
     /**
-     * key があるとすれば children[i] の下なので、そこから消す。子のキーが足りなくなったら補う
+     * key があるとすれば children[i] の下なので、そこから消す
      */
-    const removed = this.child(i).remove(key);
-    this.rebalance(i);
-    return removed;
+    const { removed } = this.removeFromChild(i, key, minimumDegree);
+    return { removed, short: this.isUnderflow(minimumDegree) };
   }
 
   /**
@@ -240,7 +264,7 @@ export class BTreeNode<V> implements ReadonlyBTreeNode<V> {
    * キーと値の組を昇順に、result の末尾へ追加していく
    *
    * 子の結果を配列で受け取って展開すると、キーが多いときに引数の上限を超えるので、
-   * 1つの配列に直接追加する。
+   * 1つの配列に直接追加する
    */
   private collectEntries(result: Array<[number, V]>): void {
     for (const [i, key] of this.keyList.entries()) {
@@ -283,6 +307,54 @@ export class BTreeNode<V> implements ReadonlyBTreeNode<V> {
   }
 
   /**
+   * あふれた自分を、真ん中のキーで分ける
+   * 自分は左半分になり、真ん中のキーと右半分を返す
+   */
+  private split(): Split<V> {
+    const mid = Math.floor(this.keyList.length / 2);
+    const [middleKey, middleValue] = this.entryAt(mid);
+    const right = new BTreeNode<V>();
+
+    right.keyList = this.keyList.splice(mid + 1);
+    right.valueList = this.valueList.splice(mid + 1);
+    if (!this.isLeaf) {
+      right.childList = this.childList.splice(mid + 1);
+    }
+    /**
+     * 自分には真ん中のキーまでが残っているので、真ん中のキーを取り除く
+     */
+    this.keyList.pop();
+    this.valueList.pop();
+
+    return { middleKey, middleValue, right };
+  }
+
+  /**
+   * children[i] が分かれた結果を取り込む
+   * 真ん中のキーを i の位置に上げ、右半分を i + 1 番目の子にする
+   */
+  private absorbSplit(i: number, split: Split<V>): void {
+    this.keyList.splice(i, 0, split.middleKey);
+    this.valueList.splice(i, 0, split.middleValue);
+    this.childList.splice(i + 1, 0, split.right);
+  }
+
+  /**
+   * children[i] から key を消し、子のキーが足りなくなったら直す
+   */
+  private removeFromChild(
+    i: number,
+    key: number,
+    minimumDegree: number,
+  ): Removal {
+    const removal = this.child(i).remove(key, minimumDegree);
+    if (removal.short) {
+      this.rebalance(i, minimumDegree);
+    }
+    return removal;
+  }
+
+  /**
    * 葉の i 番目のキーと値を消す
    */
   private removeFromLeaf(i: number): void {
@@ -291,19 +363,17 @@ export class BTreeNode<V> implements ReadonlyBTreeNode<V> {
   }
 
   /**
-   * children[i] のキーが下限を下回っていたら、兄弟から借りるか併合して直す
+   * キーが下限を下回った children[i] を、兄弟から借りるか併合して直す
    *
-   * 左の兄弟から借りる → 右の兄弟から借りる → 左の兄弟と併合する → 右の兄弟と併合する、の順に試す。
+   * children[i] が足りなくなっているときにだけ呼ぶ
+   * 左の兄弟から借りる → 右の兄弟から借りる → 左の兄弟と併合する → 右の兄弟と併合する、の順に試す
    */
-  private rebalance(i: number): void {
-    if (!this.child(i).isUnderflow) {
-      return;
-    }
-    if (i > 0 && this.child(i - 1).canLend) {
+  private rebalance(i: number, minimumDegree: number): void {
+    if (i > 0 && this.child(i - 1).canLend(minimumDegree)) {
       this.borrowFromLeft(i);
       return;
     }
-    if (i < this.keyList.length && this.child(i + 1).canLend) {
+    if (i < this.keyList.length && this.child(i + 1).canLend(minimumDegree)) {
       this.borrowFromRight(i);
       return;
     }
@@ -376,3 +446,5 @@ export class BTreeNode<V> implements ReadonlyBTreeNode<V> {
       : this.child(this.keyList.length).max();
   }
 }
+
+export type { ReadonlyBTreeNode, Removal, Split };

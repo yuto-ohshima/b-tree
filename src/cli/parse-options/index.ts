@@ -4,7 +4,7 @@ import { parseInteger } from "../parse-integer";
 /**
  * 起動時に指定できるオプション
  */
-export type Options = {
+type Options = {
   /**
    * 最小次数 t（-t / --degree、指定しなければ 2）
    */
@@ -24,3 +24,5 @@ export const parseOptions = (): Options => {
   });
   return { degree: parseInteger("最小次数")(values.degree) };
 };
+
+export type { Options };

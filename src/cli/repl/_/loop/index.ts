@@ -3,7 +3,8 @@ import { attempt } from "../attempt";
 import { show } from "../show";
 
 /**
- * 入力を1行読んで実行し、実行後の状態で次の行を待つ。入力が終わるか exit が来たら止まる
+ * 入力を1行読んで実行し、実行後の状態で次の行を待つ
+ * 入力が終わるか exit が来たら止まる
  */
 export const loop = async <S>(
   lines: AsyncIterator<string>,

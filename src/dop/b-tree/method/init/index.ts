@@ -6,6 +6,13 @@ import { isValidMinimumDegree } from "../is-valid-minimum-degree";
  * キーを1つも持たない木を返す
  *
  * @throws {Error} 最小次数が2以上の整数でないとき
+ *
+ * @example
+ * init<string>({ minimumDegree: 2 });
+ * // => { root: 空の葉, minimumDegree: 2 }
+ *
+ * init<string>({ minimumDegree: 1 });
+ * // => 例外（最小次数は2以上の整数でなければならない）
  */
 export const init = <V>({
   minimumDegree,

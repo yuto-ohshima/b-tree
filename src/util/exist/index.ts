@@ -3,7 +3,7 @@ import { isNullOrUndefined } from "../is-null-or-undefined";
 /**
  * 値が null でも undefined でもなければ true を返す
  *
- * true のとき、value の型から null と undefined が外れる。
+ * true のとき、value の型から null と undefined が外れる
  *
  * @param value 調べる値
  *

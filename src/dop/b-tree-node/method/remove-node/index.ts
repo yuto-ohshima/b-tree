@@ -1,62 +1,65 @@
 import type { BTreeNode } from "@dop/b-tree-node/data";
-import { equal, type Key, lowerBound } from "@dop/key";
-import { elementAt } from "@util";
-import { rebalance, rightmostLeaf } from "./_";
+import type { Key } from "@dop/key";
+import { Result } from "@praha/byethrow";
+import { checkBalance, removeKey, searchKey } from "./method";
+import type { CheckedNode, RemoveNodeError } from "./state";
 
 /**
- * ノードとその子孫から key を取り除いた、新しいノードを返す
+ * ノードとその子孫から key を取り除く
  *
- * key が見つからなければ、受け取ったノードをそのまま返す。
- * 返すノードはキーが下限（t - 1 個）より1個少ないことがあり、そのときの補充は親が行う。
+ * 次の3つの段階を順に進める（状態の型は state/ にある）
+ * どの段階も Result を返し、失敗したらそこで止まって失敗を返す
+ * 1. key を探す（searchKey）→ 探した結果（SearchedKey）
+ * 2. key を消す（removeKey）→ 消した後のノード（RemovedNode）
+ * 3. 足りているか確かめる（checkBalance）→ 確かめたノード（CheckedNode）
+ *
+ * 子のキーが足りなくなったら、このノードが直す
+ * このノード自身のキーが足りなくなったら underflowed で知らせる（直すのは親の責務）
+ * 木が壊れていたら、例外ではなく broken-tree の失敗を返す
+ *
+ * @example
+ * // t = 2（根以外のノードのキーは1個以上）
+ * // [1 | 2] はキー 1 と 2 を持つ葉（値は省略）
+ *
+ * // 葉から消して、下限を保つ
+ * removeNode(2, 1)([1 | 2]);
+ * // => 成功 { kind: "balanced", node: [2] }
+ *
+ * // 葉から消して、下限を下回る（直すのは親）
+ * removeNode(2, 1)([1]);
+ * // => 成功 { kind: "underflowed", removed: { entries: [], children: [] } }
+ *
+ * // 内部ノードのキーを消す（直前のキー 2 を 3 の位置に移し、左の子から 2 を消す）
+ * //        [3]                 [2]
+ * //    ┌────┴───┐     →     ┌──┴──┐
+ * // [1 | 2]    [4]         [1]   [4]
+ * removeNode(2, 3)(node);
+ * // => 成功 { kind: "balanced", node: 上の右の木 }
+ *
+ * // 葉まで探しても見つからなければ、何も変えない
+ * removeNode(2, 9)(node);
+ * // => 成功 { kind: "balanced", node: node と同じ形の木 }
  */
 export const removeNode =
   (minimumDegree: number, key: Key) =>
-  <V>(node: BTreeNode<V>): BTreeNode<V> => {
-    const i = lowerBound(key)(node.keys);
-
-    if (equal(node.keys[i], key)) {
-      // 葉にあれば、i の位置のキーと値を消すだけで済む
-      if (node.leaf) {
-        return {
-          ...node,
-          keys: node.keys.toSpliced(i, 1),
-          values: node.values.toSpliced(i, 1),
-        };
-      }
-      // 葉以外にあれば、直前のキー（左の子の下で一番大きいキー）を i の位置に移し、
-      // 左の子の下からそのキーを消す。左の子のキーが足りなくなったら補う
-      const leaf = rightmostLeaf(elementAt(i)(node.children));
-      const last = leaf.keys.length - 1;
-      const predecessorKey = elementAt(last)(leaf.keys);
-      return rebalance(
-        minimumDegree,
-        i,
-      )({
-        ...node,
-        keys: node.keys.with(i, predecessorKey),
-        values: node.values.with(i, elementAt(last)(leaf.values)),
-        children: node.children.with(
-          i,
-          removeNode(
-            minimumDegree,
-            predecessorKey,
-          )(elementAt(i)(node.children)),
-        ),
-      });
-    }
-    // 葉まで来ても見つからないので、何もしない
-    if (node.leaf) {
-      return node;
-    }
-    // key があるとすれば children[i] の下なので、そこから消す。子のキーが足りなくなったら補う
-    return rebalance(
-      minimumDegree,
-      i,
-    )({
-      ...node,
-      children: node.children.with(
-        i,
-        removeNode(minimumDegree, key)(elementAt(i)(node.children)),
-      ),
-    });
+  <V>(node: BTreeNode<V>): Result.Result<CheckedNode<V>, RemoveNodeError> => {
+    return Result.pipe(
+      searchKey(key)(node),
+      Result.andThen(removeKey<V>(minimumDegree, removeNode)),
+      Result.andThen(checkBalance<V>(minimumDegree)),
+    );
   };
+
+export type {
+  BalancedNode,
+  BrokenTree,
+  CheckedNode,
+  DelegatedToChild,
+  FoundInInternal,
+  FoundInLeaf,
+  NotFound,
+  RemovedNode,
+  RemoveNodeError,
+  SearchedKey,
+  UnderflowedNode,
+} from "./state";

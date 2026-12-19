@@ -3,13 +3,15 @@ import { elementAt } from "@util";
 import { connector } from "../connector";
 import { joinBlocks } from "../join-blocks";
 import { label } from "../label";
+import { place } from "./_";
 
 /**
  * 部分木を描いた長方形のかたまり
  */
-export type Block = {
+type Block = {
   /**
-   * 描いた行。どの行も width 文字にそろえてある
+   * 描いた行
+   * どの行も width 文字にそろえてある
    */
   readonly lines: ReadonlyArray<string>;
   /**
@@ -17,7 +19,8 @@ export type Block = {
    */
   readonly width: number;
   /**
-   * 根のノードの真ん中の位置。親から線をつなぐ先になる
+   * 根のノードの真ん中の位置
+   * 親から線をつなぐ先になる
    */
   readonly anchor: number;
 };
@@ -25,7 +28,7 @@ export type Block = {
 /**
  * ノードとその子孫を、根を上にしたかたまりとして描く
  *
- * 子のかたまりを横に並べ、その上に罫線、さらにその上に親を置く。
+ * 子のかたまりを横に並べ、その上に罫線、さらにその上に親を置く
  */
 export const renderBlock = (node: PrintableNode): Block => {
   const text = label(node);
@@ -58,16 +61,16 @@ export const renderBlock = (node: PrintableNode): Block => {
   const textStart = center - Math.floor(text.length / 2);
   const shift = Math.max(0, -textStart);
   const width = Math.max(joined.width + shift, textStart + shift + text.length);
-  const place = (line: string, offset: number): string =>
-    `${" ".repeat(offset)}${line}`.padEnd(width);
 
   return {
     lines: [
-      place(text, textStart + shift),
-      place(connector(joined.anchors, center), shift),
-      ...joined.lines.map((line) => place(line, shift)),
+      place(width)(text, textStart + shift),
+      place(width)(connector(joined.anchors, center), shift),
+      ...joined.lines.map((line) => place(width)(line, shift)),
     ],
     width,
     anchor: center + shift,
   };
 };
+
+export type { Block };

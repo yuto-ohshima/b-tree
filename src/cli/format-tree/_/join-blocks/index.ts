@@ -8,7 +8,7 @@ const GAP = 2;
 /**
  * 横に並べたかたまり
  */
-export type JoinedBlocks = {
+type JoinedBlocks = {
   /**
    * 並べた行
    */
@@ -26,7 +26,7 @@ export type JoinedBlocks = {
 /**
  * かたまりを左から順に、GAP 文字ずつ空けて横に並べる
  *
- * 高さが違うときは、低いかたまりの下を空白で埋める。
+ * 高さが違うときは、低いかたまりの下を空白で埋める
  */
 export const joinBlocks = (blocks: ReadonlyArray<Block>): JoinedBlocks => {
   const height = Math.max(...blocks.map((block) => block.lines.length));
@@ -46,3 +46,5 @@ export const joinBlocks = (blocks: ReadonlyArray<Block>): JoinedBlocks => {
     anchors: blocks.map((block, i) => (offsets[i] ?? 0) + block.anchor),
   };
 };
+
+export type { JoinedBlocks };

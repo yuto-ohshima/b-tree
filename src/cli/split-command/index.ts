@@ -1,9 +1,10 @@
 /**
  * 1行の入力を分けた結果
  */
-export type Command = {
+type Command = {
   /**
-   * 先頭の語。空の行なら空文字
+   * 先頭の語
+   * 空の行なら空文字
    */
   readonly command: string;
   /**
@@ -19,3 +20,5 @@ export const splitCommand = (line: string): Command => {
   const [command = "", ...args] = line.trim().split(/\s+/);
   return { command, args };
 };
+
+export type { Command };

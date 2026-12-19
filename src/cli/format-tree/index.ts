@@ -3,9 +3,9 @@ import { renderBlock } from "./_";
 /**
  * 表示するために読むノード
  *
- * dop 版の BTreeNode も oop 版の ReadonlyBTreeNode も、この形を満たす。
+ * dop 版の BTreeNode も oop 版の ReadonlyBTreeNode も、この形を満たす
  */
-export type PrintableNode = {
+type PrintableNode = {
   readonly keys: ReadonlyArray<unknown>;
   readonly children: ReadonlyArray<PrintableNode>;
 };
@@ -13,7 +13,7 @@ export type PrintableNode = {
 /**
  * 木を、根を上・子を下にして描いた行の配列にする
  *
- * 親の真ん中と子の真ん中を罫線でつなぐ。
+ * 親の真ん中と子の真ん中を罫線でつなぐ
  *
  * ```
  *          [3 | 6]
@@ -28,3 +28,5 @@ export type PrintableNode = {
 export const formatTree = (node: PrintableNode): ReadonlyArray<string> => {
   return renderBlock(node).lines.map((line) => line.trimEnd());
 };
+
+export type { PrintableNode };

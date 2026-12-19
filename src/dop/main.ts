@@ -1,6 +1,7 @@
 import {
   formatTree,
   HELP,
+  type PrintableNode,
   parseInteger,
   parseOptions,
   repl,
@@ -9,8 +10,17 @@ import {
   splitCommand,
 } from "@cli";
 import { type BTree, init, insert, remove, search } from "./b-tree";
+import type { BTreeNode } from "./b-tree-node";
 
 const parseKey = parseInteger("キー");
+
+/**
+ * ノードを、表示用の「キーと子」の形にする
+ */
+const toPrintable = <V>(node: BTreeNode<V>): PrintableNode => ({
+  keys: node.entries.map((entry) => entry.key),
+  children: node.kind === "leaf" ? [] : node.children.map(toPrintable),
+});
 
 /**
  * 1行のコマンドを木に対して実行し、新しい木と表示する文字列を返す
@@ -53,7 +63,10 @@ const execute =
         };
       }
       case "print": {
-        return { state: tree, output: formatTree(tree.root).join("\n") };
+        return {
+          state: tree,
+          output: formatTree(toPrintable(tree.root)).join("\n"),
+        };
       }
       case "help": {
         return { state: tree, output: HELP };

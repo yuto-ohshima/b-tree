@@ -4,6 +4,10 @@ import { elementAt } from "@util";
 
 /**
  * keys[lo] 〜 keys[hi - 1] の範囲で、key 以上の値が初めて現れる位置を返す
+ *
+ * @example
+ * // keys[0] 〜 keys[2] の範囲で、4 以上のキーが初めて現れる位置を探す
+ * binarySearch([1, 3, 5], 4)(0, 3); // => 2
  */
 export const binarySearch =
   (keys: ReadonlyArray<Key>, key: Key) =>

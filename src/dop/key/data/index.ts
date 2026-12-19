@@ -1,4 +1,6 @@
 /**
  * B-tree のキー
  */
-export type Key = number;
+type Key = number;
+
+export type { Key };
