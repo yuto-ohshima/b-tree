@@ -54,13 +54,14 @@ export class BTree<V> {
    * key と value を入れる。key がすでにあれば値を置き換える
    */
   insert(key: number, value: V): void {
+    this.rootNode.insert(key, value);
+
     /**
-     * 根が満杯なら、新しい根の下で分割してから入れる（木が1段高くなる）
+     * 根があふれたら、新しい根の下で分割する（木が1段高くなる）
      */
-    if (this.rootNode.isFull) {
+    if (this.rootNode.isOverflow) {
       this.rootNode = BTreeNode.growRoot(this.rootNode);
     }
-    this.rootNode.insertNonFull(key, value);
   }
 
   /**

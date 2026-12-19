@@ -1,3 +1,5 @@
+import { renderBlock } from "./_";
+
 /**
  * 表示するために読むノード
  *
@@ -9,19 +11,20 @@ export type PrintableNode = {
 };
 
 /**
- * ノードとその子孫を、深さに応じて字下げした行の配列にする
+ * 木を、根を上・子を下にして描いた行の配列にする
  *
- * @param node 表示するノード
- * @param depth node の深さ。字下げの量になる
+ * 親の真ん中と子の真ん中を罫線でつなぐ。
  *
- * @returns 1つのノードを1行にした配列
+ * ```
+ *          [3 | 6]
+ *    ┌────────┼──────┐
+ * [1 | 2]  [4 | 5]  [7]
+ * ```
+ *
+ * @param node 根のノード
+ *
+ * @returns 1行ずつの文字列の配列（行末の空白は取り除く）
  */
-export const formatTree = (
-  node: PrintableNode,
-  depth = 0,
-): ReadonlyArray<string> => {
-  return [
-    `${"  ".repeat(depth)}[${node.keys.join(", ")}]`,
-    ...node.children.flatMap((child) => formatTree(child, depth + 1)),
-  ];
+export const formatTree = (node: PrintableNode): ReadonlyArray<string> => {
+  return renderBlock(node).lines.map((line) => line.trimEnd());
 };
