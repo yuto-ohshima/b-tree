@@ -62,4 +62,4 @@ export type {
   RemoveNodeError,
   SearchedKey,
   UnderflowedNode,
-} from "./workflow/state";
+} from "./workflow";

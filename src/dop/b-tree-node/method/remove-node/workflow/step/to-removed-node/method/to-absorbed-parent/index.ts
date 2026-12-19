@@ -1,11 +1,11 @@
 import type { Parts } from "@dop/b-tree-node/data";
 import { rebalance } from "@dop/b-tree-node/method/remove-node/method";
+import { toBrokenTree } from "@dop/b-tree-node/method/remove-node/workflow/method";
 import type {
   CheckedNode,
   RemoveNodeError,
 } from "@dop/b-tree-node/method/remove-node/workflow/state";
 import { Result } from "@praha/byethrow";
-import { toBrokenTree } from "../to-broken-tree";
 
 /**
  * 子（children[i]）から消して確かめた結果（CheckedNode）を、取り込んだ親（RemovedNode）にする

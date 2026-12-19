@@ -1,12 +1,12 @@
 import { buildNode } from "@dop/b-tree-node/method/build-node";
 import { isUnderflow } from "@dop/b-tree-node/method/remove-node/method";
+import { toBrokenTree } from "@dop/b-tree-node/method/remove-node/workflow/method";
 import type {
   CheckedNode,
   RemovedNode,
   RemoveNodeError,
 } from "@dop/b-tree-node/method/remove-node/workflow/state";
 import { Result } from "@praha/byethrow";
-import { toBrokenTree } from "../to-broken-tree";
 
 /**
  * key を消した後のノードが、キーの下限を保っているか確かめる

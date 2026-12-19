@@ -3,7 +3,7 @@ import { elementAt } from "@util";
 import {
   borrowFromLeft,
   borrowFromRight,
-  canLend,
+  hasSpareKey,
   mergeChildren,
 } from "./method";
 
@@ -33,12 +33,12 @@ export const rebalance =
   (parts: Parts<V>): Parts<V> => {
     const { children } = parts;
 
-    if (i > 0 && canLend(minimumDegree)(elementAt(i - 1)(children))) {
+    if (i > 0 && hasSpareKey(minimumDegree)(elementAt(i - 1)(children))) {
       return borrowFromLeft(i, short)(parts);
     }
     if (
       i < children.length - 1 &&
-      canLend(minimumDegree)(elementAt(i + 1)(children))
+      hasSpareKey(minimumDegree)(elementAt(i + 1)(children))
     ) {
       return borrowFromRight(i, short)(parts);
     }

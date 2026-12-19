@@ -1,5 +1,6 @@
 import type { BTreeNode } from "@dop/b-tree-node/data";
 import { rightmostLeaf } from "@dop/b-tree-node/method/remove-node/method";
+import { toBrokenTree } from "@dop/b-tree-node/method/remove-node/workflow/method";
 import type {
   RemoveNodeError,
   SearchedKey,
@@ -7,7 +8,6 @@ import type {
 import { equal, type Key, lowerBound } from "@dop/key";
 import { Result } from "@praha/byethrow";
 import { elementAt } from "@util";
-import { toBrokenTree } from "../to-broken-tree";
 
 /**
  * このノードで key を探す
