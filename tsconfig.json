@@ -12,6 +12,8 @@
     "verbatimModuleSyntax": true,
     "noUncheckedIndexedAccess": true,
     "paths": {
+      "@cli": ["./src/cli"],
+      "@cli/*": ["./src/cli/*"],
       "@dop": ["./src/dop"],
       "@dop/*": ["./src/dop/*"],
       "@oop/*": ["./src/oop/*"],
