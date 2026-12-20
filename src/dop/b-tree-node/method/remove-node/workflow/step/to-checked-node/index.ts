@@ -1,6 +1,6 @@
 import { buildNode } from "@dop/b-tree-node/method/build-node";
-import { isUnderflow } from "@dop/b-tree-node/method/remove-node/method";
-import { brokenTreeFrom } from "@dop/b-tree-node/method/remove-node/workflow/method";
+import { isUnderflow } from "@dop/b-tree-node/method/remove-node/calculation";
+import { brokenTreeFrom } from "@dop/b-tree-node/method/remove-node/workflow/helper";
 import type {
   CheckedNode,
   RemovedNode,

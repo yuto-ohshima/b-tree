@@ -1,6 +1,6 @@
 import type { BTreeNode } from "@dop/b-tree-node/data";
-import { rightmostLeaf } from "@dop/b-tree-node/method/remove-node/method";
-import { brokenTreeFrom } from "@dop/b-tree-node/method/remove-node/workflow/method";
+import { rightmostLeaf } from "@dop/b-tree-node/method/remove-node/calculation";
+import { brokenTreeFrom } from "@dop/b-tree-node/method/remove-node/workflow/helper";
 import type {
   RemoveNodeError,
   SearchedKey,

@@ -1,6 +1,6 @@
 import type { Parts } from "@dop/b-tree-node/data";
-import { rebalance } from "@dop/b-tree-node/method/remove-node/method";
-import { brokenTreeFrom } from "@dop/b-tree-node/method/remove-node/workflow/method";
+import { rebalance } from "@dop/b-tree-node/method/remove-node/calculation";
+import { brokenTreeFrom } from "@dop/b-tree-node/method/remove-node/workflow/helper";
 import type {
   CheckedNode,
   RemoveNodeError,

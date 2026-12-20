@@ -66,14 +66,14 @@ workflow は「状態を定義し、状態を移す段階をつないで組み�
 ```
 <モジュール>/
 ├── data/
-├── calculation/                 （今のコードではまだ method/ という名前）
+├── calculation/                 （モジュールの直下は、今のコードではまだ method/ という名前）
 │   └── <操作>/
 │       ├── index.ts             操作そのもの
 │       ├── calculation/         この操作の中でだけ使う calculation
 │       └── workflow/            この操作の組み立て方（必要なときだけ）
 │           ├── state/
 │           ├── step/
-│           └── helper/          （今のコードではまだ method/ という名前）
+│           └── helper/
 └── action/                      副作用のある関数（必要なときだけ）
 ```
 

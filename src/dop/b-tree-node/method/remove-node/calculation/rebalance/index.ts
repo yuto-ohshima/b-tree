@@ -5,7 +5,7 @@ import {
   borrowFromRight,
   hasSpareKey,
   mergeChildren,
-} from "./method";
+} from "./calculation";
 
 /**
  * キーが足りなくなった children[i]（short）を、兄弟から借りるか併合して直す

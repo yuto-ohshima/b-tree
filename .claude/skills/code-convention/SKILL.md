@@ -1,6 +1,6 @@
 ---
 name: code-convention
-description: src/dop・src/cli・src/util で関数や型を追加・移動・改名するとき、またディレクトリ構成を変えるときに、必ず最初に読む。docs/convention.md の規約（データ・method・workflow の分類、関数の置き場所を決める手順、名前の付け方）に従って判断する。src/oop には当てはめない
+description: src/dop・src/cli・src/util で関数や型を追加・移動・改名するとき、またディレクトリ構成を変えるときに、必ず最初に読む。docs/convention.md の規約（data・calculation・workflow の分類、関数の置き場所を決める手順、名前の付け方）に従って判断する。src/oop には当てはめない
 ---
 
 # コードの規約に従う

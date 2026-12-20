@@ -8,7 +8,7 @@ import type {
 import { toParts } from "@dop/b-tree-node/method/to-parts";
 import type { Key } from "@dop/key";
 import { Result } from "@praha/byethrow";
-import { absorbChild } from "./method";
+import { absorbChild } from "./helper";
 
 /**
  * 子から key を消す関数（removeNode を受け取る）
