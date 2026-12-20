@@ -1,14 +1,17 @@
 ---
 name: code-convention
-description: このリポジトリで関数や型を追加・移動・改名するとき、またディレクトリ構成を変えるときに、必ず最初に読む。docs/convention.md の規約（データ・method・workflow の分類、関数の置き場所を決める手順、名前の付け方）に従って判断する
+description: src/dop・src/cli・src/util で関数や型を追加・移動・改名するとき、またディレクトリ構成を変えるときに、必ず最初に読む。docs/convention.md の規約（データ・method・workflow の分類、関数の置き場所を決める手順、名前の付け方）に従って判断する。src/oop には当てはめない
 ---
 
 # コードの規約に従う
 
 コードを書く・動かす前に、docs/convention.md を読む。
+この規約は src/dop・src/cli・src/util に当てはめる。src/oop はオブジェクト指向の比較用の実装なので、構成や名前の規約は当てはめない。
+data・calculation・action の分類と、workflow（state・step・helper）の判断は、code-classification スキルに従う。
 
 ## 進め方
 
+0. 変更する型や関数ごとに、code-classification スキルで分類を決める
 1. 変更する関数ごとに、docs/convention.md の「3. 関数の置き場所（判断の手順）」を上から順に当てはめ、置き場所を決める
    - 分類（3-1）は関数の型だけで決める
    - 階層（3-2）は呼び出し元で決める。テストからの呼び出しは数えない
