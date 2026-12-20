@@ -119,7 +119,8 @@ workflow は、calculation の中にも action の中にも置ける（例: `act
 | CLI の入力ループ（読む → コマンドにした → 次の木にした → 画面に出した） | action の workflow（候補） | 入口と出口が action で、真ん中が calculation |
 | `initialize`（key と BTreeNode → SearchedKey） | step（最初の段階） | ワークフローの外のデータから、最初の状態を作る |
 | `toRemovedNode`（SearchedKey → RemovedNode） | step | 状態を次の状態へ移す段階 |
-| `absorbChild`（子の CheckedNode を親の RemovedNode に取り込む） | helper | 状態を扱うが、`toRemovedNode` の中で使う部品 |
+| `toChildRemoved`（PlannedRemoval → PlannedLeafRemoval \| ChildRemoved \| PlannedNoRemoval） | step（再帰） | 子に対してワークフローをもう一度まわす再帰も、1つの段階にする。再帰が要らない状態はそのまま通すので、戻り値は union になる |
+| 子の結果を親に取り込む処理 | step（`toRemovedNode`） | 状態を次の状態へ移す（ChildRemoved → RemovedNode）ので、helper ではなく段階にする |
 | `rebalance`（Parts → Parts、step から呼ばれる） | workflow の外の calculation | 状態の型を扱わない。step から呼ばれても step や helper にはしない |
 | 状態の型を返すが、どこからも段階としてつながれていない関数 | helper | step はワークフローから直接つなぐものだけ |
 

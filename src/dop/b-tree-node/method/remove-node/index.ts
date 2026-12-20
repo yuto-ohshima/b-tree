@@ -2,16 +2,20 @@ import {
   initialize,
   type StateMachine,
   toCheckedNode,
+  toChildRemoved,
+  toPlannedRemoval,
   toRemovedNode,
 } from "./workflow";
 
 /**
  * ノードとその子孫から key を取り除く
  *
- * 次の3つの段階を順に進める
+ * 次の5つの段階を順に進める
  * 1. key を探す（initialize）→ 探した結果（SearchedKey）
- * 2. key を消す（toRemovedNode）→ 消した後のノード（RemovedNode）
- * 3. 足りているか確かめる（toCheckedNode）→ 確かめたノード（CheckedNode）
+ * 2. どこから何を消すか決める（toPlannedRemoval）→ 決めた消し方（PlannedRemoval）
+ * 3. 子から消すと決めたときだけ、子でこのワークフローをもう一度まわす（toChildRemoved）→ 子から消した結果（ChildRemoved）など
+ * 4. 子の結果を取り込むなどして、このノードから消した形にする（toRemovedNode）→ 消した後のノード（RemovedNode）
+ * 5. 足りているか確かめる（toCheckedNode）→ 確かめたノード（CheckedNode）
  *
  * 子のキーが足りなくなったら、このノードが直す
  * このノード自身のキーが足りなくなったら underflowed で知らせる（直すのは親の責務）
@@ -43,7 +47,9 @@ import {
 export const removeNode: StateMachine.RemoveNode =
   (minimumDegree, key) => (node) => {
     const searched = initialize(key)(node);
-    const removed = toRemovedNode(minimumDegree, removeNode)(searched);
+    const planned = toPlannedRemoval(searched);
+    const resolved = toChildRemoved(minimumDegree, removeNode)(planned);
+    const removed = toRemovedNode(minimumDegree)(resolved);
     return toCheckedNode(minimumDegree)(removed);
   };
 

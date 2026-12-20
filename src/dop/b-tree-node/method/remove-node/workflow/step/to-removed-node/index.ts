@@ -1,61 +1,53 @@
+import { rebalance } from "@dop/b-tree-node/method/remove-node/calculation";
 import type * as StateMachine from "@dop/b-tree-node/method/remove-node/workflow/state-machine";
 import { toParts } from "@dop/b-tree-node/method/to-parts";
-import { absorbChild } from "./helper";
 
 /**
- * 探した結果に応じて、このノードから key を消す
- * 子から消すときは、渡された removeNode を使い、その結果を取り込む
+ * このノードから key を消した形にする
+ * 葉から消すと決めたときは葉の組を消し、子から消したときは子の結果を親に取り込む
+ * 子の結果を取り込むときは、子が下限を保っていれば子を入れ替えるだけ、下回っていれば兄弟から借りるか併合して直す
  *
  * @example
  * // t = 2、[1 | 2] はキー 1 と 2 を持つノード（値は省略）
  *
- * // 葉で見つけた：その組を消す
- * toRemovedNode(2, removeNode)({ kind: "FoundInLeaf", node: [1 | 2], index: 0 });
+ * // 葉から消す
+ * toRemovedNode(2)({ kind: "PlannedLeafRemoval", node: [1 | 2], index: 0 });
  * // => { entries: [2], children: [] }
  *
- * // 内部ノードで見つけた：直前の組 2 を 3 の位置に移し、左の子から 2 を消す
- * //        [3]                 [2]
- * //    ┌────┴───┐     →     ┌──┴──┐
- * // [1 | 2]    [4]         [1]   [4]
- * toRemovedNode(2, removeNode)(initialize(3)(根));
+ * // 子の結果を取り込む（子が下限を下回った）：左の兄弟 [1 | 2] から借りて直す
+ * //        [3]                            [2]
+ * //    ┌────┴───┐   → 子 [4] の 4 を消す  ┌──┴──┐
+ * // [1 | 2]    [4]     （空になった）     [1]   [3]
+ * toRemovedNode(2)(toChildRemoved(2, removeNode)(toPlannedRemoval(initialize(4)(根))));
+ * // => { entries: [2], children: [[1], [3]] }
  *
- * // 子に任せた：右の子 [4] から 4 を消し、空になった子を左の兄弟から借りて直す
- * //        [3]                 [2]
- * //    ┌────┴───┐     →     ┌──┴──┐
- * // [1 | 2]    [4]         [1]   [3]
- * toRemovedNode(2, removeNode)(initialize(4)(根));
- *
- * // 見つからなかった：何も変えない
- * toRemovedNode(2, removeNode)({ kind: "NotFound", node: [4] });
+ * // 何もしない
+ * toRemovedNode(2)({ kind: "PlannedNoRemoval", node: [4] });
  * // => { entries: [4], children: [] }
  */
 export const toRemovedNode: StateMachine.ToRemovedNode =
-  (minimumDegree, removeNode) => (searched) => {
-    switch (searched.kind) {
-      case "FoundInLeaf":
+  (minimumDegree) => (resolved) => {
+    switch (resolved.kind) {
+      case "PlannedLeafRemoval":
         return {
-          entries: searched.node.entries.toSpliced(searched.index, 1),
+          entries: resolved.node.entries.toSpliced(resolved.index, 1),
           children: [],
         };
-      case "FoundInInternal":
-        return absorbChild(
-          minimumDegree,
-          searched.index,
-          removeNode(minimumDegree, searched.predecessor.key)(searched.child),
-        )({
-          entries: searched.node.entries.with(
-            searched.index,
-            searched.predecessor,
-          ),
-          children: searched.node.children,
-        });
-      case "DelegatedToChild":
-        return absorbChild(
-          minimumDegree,
-          searched.index,
-          removeNode(minimumDegree, searched.key)(searched.child),
-        )(toParts(searched.node));
-      case "NotFound":
-        return toParts(searched.node);
+      case "ChildRemoved":
+        return resolved.child.kind === "BalancedNode"
+          ? {
+              ...resolved.parent,
+              children: resolved.parent.children.with(
+                resolved.index,
+                resolved.child.node,
+              ),
+            }
+          : rebalance(
+              minimumDegree,
+              resolved.index,
+              resolved.child.removed,
+            )(resolved.parent);
+      case "PlannedNoRemoval":
+        return toParts(resolved.node);
     }
   };
