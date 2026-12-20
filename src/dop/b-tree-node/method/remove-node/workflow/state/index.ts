@@ -11,10 +11,10 @@ import type { Key } from "@dop/key";
  */
 export namespace State {
   /**
-   * 葉の中に key があった
+   * 葉の中に key を見つけた
    */
-  export type KeyInLeaf<V> = Readonly<{
-    kind: "KeyInLeaf";
+  export type KeyLocatedInLeaf<V> = Readonly<{
+    kind: "KeyLocatedInLeaf";
     node: LeafBTreeNode<V>;
     /**
      * key の位置
@@ -23,19 +23,19 @@ export namespace State {
   }>;
 
   /**
-   * 葉の中に key がなかった
+   * 葉の中に key が見つからなかった
    * 葉より下はないので、木のどこにも key はない
    */
-  export type KeyNotInLeaf<V> = Readonly<{
-    kind: "KeyNotInLeaf";
+  export type KeyNotFoundInLeaf<V> = Readonly<{
+    kind: "KeyNotFoundInLeaf";
     node: LeafBTreeNode<V>;
   }>;
 
   /**
-   * 内部ノードの中に key があった
+   * 内部ノードの中に key を見つけた
    */
-  export type KeyInInternal<V> = Readonly<{
-    kind: "KeyInInternal";
+  export type KeyLocatedInInternal<V> = Readonly<{
+    kind: "KeyLocatedInInternal";
     node: InternalBTreeNode<V>;
     /**
      * key の位置
@@ -45,11 +45,11 @@ export namespace State {
   }>;
 
   /**
-   * 内部ノードの中に key がなかった
-   * key があるとすれば、子（children[index]）の下にある
+   * 内部ノードの中に key がなかったので、子（children[index]）に任せた
+   * key があるとすれば、その子の下にある
    */
-  export type KeyBelowChild<V> = Readonly<{
-    kind: "KeyBelowChild";
+  export type KeyDelegatedToChild<V> = Readonly<{
+    kind: "KeyDelegatedToChild";
     node: InternalBTreeNode<V>;
     key: Key;
     /**
@@ -81,7 +81,7 @@ export namespace State {
   }>;
 
   /**
-   * 子（children[index]）の下から key を消し、子がキーの下限を保ったか確かめた
+   * 子（children[index]）の下から key（内部ノードの key を消すときは直前のキー）を消し、子がキーの下限を保ったか確かめた
    * まだ親には取り込んでいない
    */
   export type ChildRemoved<V> = Readonly<{
@@ -125,6 +125,21 @@ export namespace State {
     /**
      * キーの数が下限を下回ったか
      */
-    underflowed: boolean;
+    isUnderflow: boolean;
   }>;
+
+  /**
+   * removeNode のすべての状態
+   * locateKey 以外の段階はこれを受け取り、扱える状態だけを次の状態へ移す
+   */
+  export type Union<V> =
+    | KeyLocatedInLeaf<V>
+    | KeyNotFoundInLeaf<V>
+    | KeyLocatedInInternal<V>
+    | KeyDelegatedToChild<V>
+    | RemovedFromLeaf<V>
+    | PredecessorFound<V>
+    | ChildRemoved<V>
+    | ChildAbsorbed<V>
+    | RemovedNode<V>;
 }

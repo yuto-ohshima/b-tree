@@ -30,7 +30,7 @@ export const remove =
     return {
       ...tree,
       root:
-        removed.underflowed && entries.length === 0 && children.length > 0
+        removed.isUnderflow && entries.length === 0 && children.length > 0
           ? elementAt(0)(children)
           : buildNode(removed.parts),
     };

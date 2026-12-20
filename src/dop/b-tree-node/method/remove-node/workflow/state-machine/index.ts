@@ -8,32 +8,32 @@ import type { State } from "../state";
 export namespace StateMachine {
   /**
    * 最初の段階：このノードのどこに key があるかを調べる
-   * BTreeNode → KeyInLeaf | KeyNotInLeaf | KeyInInternal | KeyBelowChild
+   * BTreeNode → KeyLocatedInLeaf | KeyNotFoundInLeaf | KeyLocatedInInternal | KeyDelegatedToChild
    */
   export type LocateKey = (
     key: Key,
   ) => <V>(
     node: BTreeNode<V>,
   ) =>
-    | State.KeyInLeaf<V>
-    | State.KeyNotInLeaf<V>
-    | State.KeyInInternal<V>
-    | State.KeyBelowChild<V>;
+    | State.KeyLocatedInLeaf<V>
+    | State.KeyNotFoundInLeaf<V>
+    | State.KeyLocatedInInternal<V>
+    | State.KeyDelegatedToChild<V>;
 
   /**
    * 葉から key の組を消す
-   * KeyInLeaf → RemovedFromLeaf
+   * KeyLocatedInLeaf → RemovedFromLeaf（ほかの状態は例外）
    */
   export type RemoveFromLeaf = <V>(
-    state: State.KeyInLeaf<V>,
+    state: State.Union<V>,
   ) => State.RemovedFromLeaf<V>;
 
   /**
    * 内部ノードの key の直前の組を探す
-   * KeyInInternal → PredecessorFound
+   * KeyLocatedInInternal → PredecessorFound（ほかの状態は例外）
    */
   export type FindPredecessor = <V>(
-    state: State.KeyInInternal<V>,
+    state: State.Union<V>,
   ) => State.PredecessorFound<V>;
 
   /**
@@ -47,35 +47,28 @@ export namespace StateMachine {
 
   /**
    * 子ノードに対してワークフロー全体（RemoveNode）を最初からもう一度通し、子の下から消す（再帰）
-   * KeyBelowChild | PredecessorFound → ChildRemoved
+   * KeyDelegatedToChild | PredecessorFound → ChildRemoved（ほかの状態は例外）
    *
    * removeNode を import すると循環するので、引数で受け取る
    */
   export type RemoveFromChild = (
     minimumDegree: number,
     removeNode: RemoveNode,
-  ) => <V>(
-    state: State.KeyBelowChild<V> | State.PredecessorFound<V>,
-  ) => State.ChildRemoved<V>;
+  ) => <V>(state: State.Union<V>) => State.ChildRemoved<V>;
 
   /**
    * 子の結果を親に取り込む
-   * ChildRemoved → ChildAbsorbed
+   * ChildRemoved → ChildAbsorbed（ほかの状態は例外）
    */
   export type AbsorbChild = (
     minimumDegree: number,
-  ) => <V>(state: State.ChildRemoved<V>) => State.ChildAbsorbed<V>;
+  ) => <V>(state: State.Union<V>) => State.ChildAbsorbed<V>;
 
   /**
    * このノードでの削除を終え、キーの下限を下回ったか確かめる
-   * RemovedFromLeaf | ChildAbsorbed | KeyNotInLeaf → RemovedNode
+   * RemovedFromLeaf | ChildAbsorbed | KeyNotFoundInLeaf → RemovedNode（ほかの状態は例外）
    */
   export type CheckUnderflow = (
     minimumDegree: number,
-  ) => <V>(
-    state:
-      | State.RemovedFromLeaf<V>
-      | State.ChildAbsorbed<V>
-      | State.KeyNotInLeaf<V>,
-  ) => State.RemovedNode<V>;
+  ) => <V>(state: State.Union<V>) => State.RemovedNode<V>;
 }

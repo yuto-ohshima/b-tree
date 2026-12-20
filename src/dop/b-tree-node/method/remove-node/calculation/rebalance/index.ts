@@ -1,11 +1,6 @@
 import type { Parts } from "@dop/b-tree-node/data";
 import { elementAt } from "@util";
-import {
-  borrowFromLeft,
-  borrowFromRight,
-  hasSpareKey,
-  mergeChildren,
-} from "./calculation";
+import { Calculation } from "./calculation";
 
 /**
  * キーが足りなくなった children[i]（short）を、兄弟から借りるか併合して直す
@@ -33,16 +28,19 @@ export const rebalance =
   (parts: Parts<V>): Parts<V> => {
     const { children } = parts;
 
-    if (i > 0 && hasSpareKey(minimumDegree)(elementAt(i - 1)(children))) {
-      return borrowFromLeft(i, short)(parts);
+    if (
+      i > 0 &&
+      Calculation.hasSpareKey(minimumDegree)(elementAt(i - 1)(children))
+    ) {
+      return Calculation.borrowFromLeft(i, short)(parts);
     }
     if (
       i < children.length - 1 &&
-      hasSpareKey(minimumDegree)(elementAt(i + 1)(children))
+      Calculation.hasSpareKey(minimumDegree)(elementAt(i + 1)(children))
     ) {
-      return borrowFromRight(i, short)(parts);
+      return Calculation.borrowFromRight(i, short)(parts);
     }
     return i > 0
-      ? mergeChildren(i - 1, { right: short })(parts)
-      : mergeChildren(i, { left: short })(parts);
+      ? Calculation.mergeChildren(i - 1, { right: short })(parts)
+      : Calculation.mergeChildren(i, { left: short })(parts);
   };
