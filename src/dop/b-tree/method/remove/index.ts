@@ -1,5 +1,5 @@
 import type { BTree } from "@dop/b-tree/data";
-import { buildNode, removeNode } from "@dop/b-tree-node";
+import { remove as _remove, buildNode } from "@dop/b-tree-node";
 import type { Key } from "@dop/key";
 import { elementAt } from "@util";
 
@@ -25,7 +25,7 @@ import { elementAt } from "@util";
 export const remove =
   (key: Key) =>
   <V>(tree: BTree<V>): BTree<V> => {
-    const removed = removeNode(tree.minimumDegree, key)(tree.root);
+    const removed = _remove(tree.minimumDegree, key)(tree.root);
     const { entries, children } = removed.parts;
     return {
       ...tree,

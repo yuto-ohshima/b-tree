@@ -1,4 +1,4 @@
-import type { StateMachine } from "@dop/b-tree-node/method/remove-node/workflow/state-machine";
+import type { StateMachine } from "@dop/b-tree-node/method/remove/workflow/state-machine";
 
 /**
  * 葉から key の組を消す

@@ -1,4 +1,4 @@
-import type { StateMachine } from "@dop/b-tree-node/method/remove-node/workflow/state-machine";
+import type { StateMachine } from "@dop/b-tree-node/method/remove/workflow/state-machine";
 import { toParts } from "@dop/b-tree-node/method/to-parts";
 import { elementAt } from "@util";
 
@@ -15,17 +15,17 @@ import { elementAt } from "@util";
  * // [1 | 2]    [4]
  *
  * // 右の子 [4] から 4 を消すと、子は空になり下限を下回る
- * removeFromChild(2, removeNode)({ kind: "KeyDelegatedToChild", node: 根, key: 4, index: 1 });
+ * removeFromChild(2, remove)({ kind: "KeyDelegatedToChild", node: 根, key: 4, index: 1 });
  * // => { kind: "ChildRemoved", parent: { entries: [3], children: [[1 | 2], [4]] }, index: 1,
  * //      child: { kind: "RemovedNode", parts: { entries: [], children: [] }, isUnderflow: true } }
  *
  * // 3 を直前の組 2 に置き換え、左の子 [1 | 2] から 2 を消す
- * removeFromChild(2, removeNode)({ kind: "PredecessorFound", node: 根, index: 0, predecessor: 2 });
+ * removeFromChild(2, remove)({ kind: "PredecessorFound", node: 根, index: 0, predecessor: 2 });
  * // => { kind: "ChildRemoved", parent: { entries: [2], children: [[1 | 2], [4]] }, index: 0,
  * //      child: { kind: "RemovedNode", parts: { entries: [1], children: [] }, isUnderflow: false } }
  */
 export const removeFromChild: StateMachine.RemoveFromChild =
-  (minimumDegree, removeNode) => (state) => {
+  (minimumDegree, remove) => (state) => {
     if (
       state.kind !== "KeyDelegatedToChild" &&
       state.kind !== "PredecessorFound"
@@ -38,7 +38,7 @@ export const removeFromChild: StateMachine.RemoveFromChild =
         kind: "ChildRemoved",
         parent: toParts(state.node),
         index: state.index,
-        child: removeNode(
+        child: remove(
           minimumDegree,
           state.key,
         )(elementAt(state.index)(state.node.children)),
@@ -52,7 +52,7 @@ export const removeFromChild: StateMachine.RemoveFromChild =
         children: state.node.children,
       },
       index: state.index,
-      child: removeNode(
+      child: remove(
         minimumDegree,
         state.predecessor.key,
       )(elementAt(state.index)(state.node.children)),

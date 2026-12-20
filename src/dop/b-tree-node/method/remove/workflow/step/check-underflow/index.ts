@@ -1,5 +1,5 @@
-import { Calculation } from "@dop/b-tree-node/method/remove-node/calculation";
-import type { StateMachine } from "@dop/b-tree-node/method/remove-node/workflow/state-machine";
+import { Calculation } from "@dop/b-tree-node/method/remove/calculation";
+import type { StateMachine } from "@dop/b-tree-node/method/remove/workflow/state-machine";
 import { toParts } from "@dop/b-tree-node/method/to-parts";
 
 /**

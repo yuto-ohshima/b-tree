@@ -6,9 +6,6 @@ import type {
 } from "@dop/b-tree-node/data";
 import type { Key } from "@dop/key";
 
-/**
- * removeNode の状態
- */
 export namespace State {
   /**
    * 葉の中に key を見つけた
@@ -129,7 +126,7 @@ export namespace State {
   }>;
 
   /**
-   * removeNode のすべての状態
+   * remove のすべての状態
    * locateKey 以外の段階はこれを受け取り、扱える状態だけを次の状態へ移す
    */
   export type Union<V> =

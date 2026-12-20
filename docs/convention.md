@@ -1,7 +1,7 @@
 # コードの規約
 
 このリポジトリでコードを書く・動かすときの規約です。
-今のところ dop 版の removeNode にだけ当てはめていて、ほかの場所は順に揃えていきます。
+今のところ dop 版の b-tree-node の remove（ノードから key を取り除く操作）にだけ当てはめていて、ほかの場所は順に揃えていきます。
 
 ## 当てはめる範囲
 
@@ -14,7 +14,7 @@
 
 data・calculation・action の分類と、workflow（state・step・helper）の判断のしかたは、例を含めて `.claude/skills/code-classification/SKILL.md` にまとめています。
 ディレクトリ名は `calculation/`（データに対する操作）と `workflow/helper/`（状態の操作）を使います。
-今これに揃っているのは removeNode の中だけで、ほかの場所（`b-tree-node/method/` などのモジュールの直下を含む）はまだ `method/` という名前のままです。
+今これに揃っているのは remove の中だけで、ほかの場所（`b-tree-node/method/` などのモジュールの直下を含む）はまだ `method/` という名前のままです。
 
 ## 1. 公開
 
@@ -26,7 +26,7 @@ data・calculation・action の分類と、workflow（state・step・helper）�
 - 関数を1つだけ定義するディレクトリ（例: `locate-key/`、`is-underflow/`、`rebalance/`）は、その `index.ts` に関数を定義し、関数の名前のまま named export する
 - 定義は `index.ts` に書く。定義を別のファイルに分けて `index.ts` で export し直すだけにしない。`export * as` も使わない
 - 外で使わないものは export し直さない
-  - 例: `workflow/` は、`<操作>/index.ts` が使う `Step` と `RemoveNode` の型だけを公開する。型の `namespace` と値の object に同じ名前 `Workflow` を付け、companion にする
+  - 例: `workflow/` は、`<操作>/index.ts` が使う `Step` と `Remove` の型だけを公開する。型の `namespace` と値の object に同じ名前 `Workflow` を付け、companion にする
 
     ```ts
     // workflow/index.ts
@@ -35,7 +35,7 @@ data・calculation・action の分類と、workflow（state・step・helper）�
 
     export namespace Workflow {
       export namespace StateMachine {
-        export type RemoveNode = _StateMachine.RemoveNode;
+        export type Remove = _StateMachine.Remove;
       }
     }
     export const Workflow = { Step } as const;
@@ -45,10 +45,10 @@ data・calculation・action の分類と、workflow（state・step・helper）�
   - import の別名には `_` を付ける（例: `_StateMachine`）
 - import の向き（循環を防ぐ）
   - 子を import するのは、親の `index.ts` だけ
-  - 子は、祖先の `index.ts`（例: `workflow/`、`remove-node/`）を import しない
-  - 子は、兄弟や祖先の兄弟を直接 import する（例: 段階は `State` を `.../workflow/state` から、`StateMachine` を `.../workflow/state-machine` から、`Calculation` を `.../remove-node/calculation` から読み込む）
+  - 子は、祖先の `index.ts`（例: `workflow/`、`remove/`）を import しない
+  - 子は、兄弟や祖先の兄弟を直接 import する（例: 段階は `State` を `.../workflow/state` から、`StateMachine` を `.../workflow/state-machine` から、`Calculation` を `.../remove/calculation` から読み込む）
   - 再帰で使うワークフローの関数は、import せず引数で受け取る（「2. 3つの分類」の再帰を参照）
-- モジュールが外に公開する操作（例: `removeNode`）は、そのモジュールのバレルから named export のままにする
+- モジュールが外に公開する操作（例: `remove`）は、そのモジュールのバレルから named export のままにする
 
 ## 2. 3つの分類
 
@@ -71,9 +71,9 @@ data・calculation・action の分類と、workflow（state・step・helper）�
     └── helper/         状態に対する操作（段階ではないもの）
 ```
 
-- 振る舞いの関数（例: `removeNode`）は `<操作>/index.ts` に定義する。`workflow/index.ts` には定義しない
+- 振る舞いの関数（例: `remove`）は `<操作>/index.ts` に定義する。`workflow/index.ts` には定義しない
 - 段階は、まず `state-machine/` に型として定義し（設計）、`step/` でその型を実装する（『Domain Modeling Made Functional』と同じ考え方）
-  - 振る舞いの関数そのもの（例: `RemoveNode`）の型も `state-machine/` に置き、`<操作>/index.ts` で型注釈を付ける
+  - 振る舞いの関数そのもの（例: `Remove`）の型も `state-machine/` に置き、`<操作>/index.ts` で型注釈を付ける
 - 状態は `state/index.ts` の1ファイルにまとめて定義する。1つの状態は1つの型にし、状態の中で union を組まない
 - 最初の段階（`locateKey`）を除き、段階の入力の型は、すべての状態をまとめた `State.Union` にする（例: `CheckUnderflow` の入力は `State.Union<V>`）
 - 段階は、まず受け取れない状態を `if` で例外にし（early throw）、その後に処理を書く
@@ -85,7 +85,7 @@ data・calculation・action の分類と、workflow（state・step・helper）�
   - 子の結果を親に取り込むのは、その次の段階にする
 - 状態と段階の型は、名前空間を付けて呼ぶ（例: `State.KeyLocatedInLeaf`、`StateMachine.RemoveFromChild`）
   - `state/index.ts` と `state-machine/index.ts` は、型を TS の `namespace`（`export namespace State { ... }`、`export namespace StateMachine { ... }`）で定義する。1つずつの named export にはしない
-  - workflow の中の段階は `import type { State } from ".../state"` のように隣のディレクトリから読み込み、workflow の外（`<操作>/index.ts`）は `Workflow.StateMachine.RemoveNode` のように `Workflow` からたどる
+  - workflow の中の段階は `import type { State } from ".../state"` のように隣のディレクトリから読み込み、workflow の外（`<操作>/index.ts`）は `Workflow.StateMachine.Remove` のように `Workflow` からたどる
 - `workflow/` には、データに対する操作を入れない
 - ワークフローにするのは、分岐の多い振る舞いだけ。それ以外は `calculation/` のふつうの関数で書く
 
@@ -102,26 +102,26 @@ data・calculation・action の分類と、workflow（state・step・helper）�
 
 ### 3-2. 置く階層（呼び出し元で決める。テストからの呼び出しは数えない）
 
-1. モジュールが外に公開する操作（例: b-tree-node の `emptyNode`、`removeNode`）→ そのモジュールの `calculation/`。呼び出し元の数は問わない
+1. モジュールが外に公開する操作（例: b-tree-node の `emptyNode`、`remove`）→ そのモジュールの `calculation/`。呼び出し元の数は問わない
 2. 呼び出し元が1つで、分類が同じ → 呼び出し元の中に入れ子で置く（データの操作なら `calculation/`、状態の操作なら `helper/`）
 3. 呼び出し元が1つで、分類が違う（データに対する操作を step から呼ぶ）→ その振る舞いのデータ操作の置き場所（`<操作>/calculation/`）
 4. 呼び出し元が複数 → 同じ分類の中で、呼び出し元の共通の親（データの操作なら `calculation/`、状態の操作なら `helper/`）
 
 呼び出し元が増えたり減ったりしたら、この手順で置き場所を見直す。
 
-### 例（removeNode）
+### 例（remove）
 
 ```
 b-tree-node/method/                            （まだ calculation/ に揃えていない）
 ├── build-node/  to-parts/                     複数から使う（4）
 ├── empty-node/  search-node/  insert-node/    b-tree-node が公開する操作（1）
-└── remove-node/
-    ├── index.ts                               removeNode
+└── remove/
+    ├── index.ts                               remove
     ├── calculation/                           データの操作で、step・helper から使う（3）
     │   ├── is-underflow/  rightmost-leaf/
     │   └── rebalance/
     │       └── calculation/                   rebalance だけが使う（2）
-    └── workflow/                              Step と RemoveNode の型だけを Workflow で公開する
+    └── workflow/                              Step と Remove の型だけを Workflow で公開する
         ├── state/                             すべての状態を index.ts の1ファイルに定義
         ├── state-machine/
         ├── step/
@@ -152,7 +152,7 @@ b-tree-node/method/                            （まだ calculation/ に揃え�
 
 - 変わりにくいものを先に、変わりやすいものを後に受け取る
 - 順番は「設定と依存（最小次数、外から渡す関数）→ 外から来る入力（消す key など）→ 状態やデータ（最後）」
-  - 例: `Workflow.Step.removeFromChild(minimumDegree, removeNode)(state)`、`Workflow.Step.locateKey(key)(node)`
+  - 例: `Workflow.Step.removeFromChild(minimumDegree, remove)(state)`、`Workflow.Step.locateKey(key)(node)`
 - データを最後にすると、設定と依存だけを先に渡した関数を作って使い回せる（部分適用）。関数を順につなぐときも、そのまま並べられる
 
 ## 7. 書き方
@@ -160,7 +160,7 @@ b-tree-node/method/                            （まだ calculation/ に揃え�
 - 関数の中で関数を定義しない（その場で渡すコールバックは除く）
 - コメントには、そのコード自身のこと（何をするか、どんな状態を作れないか）を書く。この規約の内容（引数の順番、関数の置き場所など）はコメントに書かない
 - 定義に時系列があるときは、起きる順に上から下へ定義して、時系列を表す（例: 状態と段階は、ワークフローで起きる順に並べる）
-- 時系列のない定義は、その定義が使う定義の近くに置く（例: ワークフロー全体の型 `RemoveNode` は、それを受け取る `RemoveFromChild` のすぐ前）
+- 時系列のない定義は、その定義が使う定義の近くに置く（例: ワークフロー全体の型 `Remove` は、それを受け取る `RemoveFromChild` のすぐ前）
 - フィールドがすべて readonly なら、1つずつ `readonly` を付けず、`Readonly<{ ... }>` で包む
 - コメントに句点（。）を使わない。文が続くときは改行する
 - 関数の JSDoc には、実行例（`@example`）を付ける

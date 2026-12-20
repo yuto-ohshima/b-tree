@@ -3,7 +3,7 @@ import { Step } from "./step";
 
 export namespace Workflow {
   export namespace StateMachine {
-    export type RemoveNode = _StateMachine.RemoveNode;
+    export type Remove = _StateMachine.Remove;
   }
 }
 

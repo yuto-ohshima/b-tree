@@ -104,7 +104,7 @@ workflow は、calculation の中にも action の中にも置ける（例: `act
 | oop 版の `tree.search(key)` | action | 自分自身は書き換えないが、書き換わりうる木（`this`）を読むので、いつ呼ぶかで結果が変わる。dop 版の `search(key)(tree)` は、不変の木を引数で受け取るので calculation |
 | oop 版の `lowerBound`（中で `let lo` を書き換えるループ） | calculation | 書き換えは関数の中で閉じていて、外から見えない |
 | `elementAt(i)(list)`（範囲外で例外を投げる） | calculation | 同じ入力なら必ず同じ例外になる |
-| `Workflow.Step.removeFromChild(t, removeNode)(state)`（関数を受け取る） | calculation | 受け取る `removeNode` が calculation なので。action を渡すなら、この関数も action になる |
+| `Workflow.Step.removeFromChild(t, remove)(state)`（関数を受け取る） | calculation | 受け取る `remove` が calculation なので。action を渡すなら、この関数も action になる |
 | `Calculation.isUnderflow(t)(parts)`（`Parts → boolean`） | calculation | 型が変わることは、分類に関係しない |
 | calculation の中に、確認用の `console.log` を1行足す | action | 画面に出すので、その1行で関数全体が action になる。確認が済んだら消す |
 | `() => HELP`（定数を返すだけの関数） | calculation | data そのものは `HELP`。それを返す関数は calculation |
@@ -114,7 +114,7 @@ workflow は、calculation の中にも action の中にも置ける（例: `act
 
 | 対象 | 判断 | 理由 |
 | --- | --- | --- |
-| `removeNode` | calculation の workflow | 分岐が多いので workflow で組み立てる。段階はすべて calculation |
+| `remove` | calculation の workflow | 分岐が多いので workflow で組み立てる。段階はすべて calculation |
 | `insertNode` | 今はふつうの calculation | 分岐が多いので、workflow にする候補 |
 | CLI の入力ループ（読む → コマンドにした → 次の木にした → 画面に出した） | action の workflow（候補） | 入口と出口が action で、真ん中が calculation |
 | `locateKey`（key と BTreeNode → KeyLocatedInLeaf \| KeyNotFoundInLeaf \| KeyLocatedInInternal \| KeyDelegatedToChild） | step（最初の段階） | ワークフローの外のデータから、最初の状態を作る |

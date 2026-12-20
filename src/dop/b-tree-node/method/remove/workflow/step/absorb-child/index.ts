@@ -1,6 +1,6 @@
 import { buildNode } from "@dop/b-tree-node/method/build-node";
-import { Calculation } from "@dop/b-tree-node/method/remove-node/calculation";
-import type { StateMachine } from "@dop/b-tree-node/method/remove-node/workflow/state-machine";
+import { Calculation } from "@dop/b-tree-node/method/remove/calculation";
+import type { StateMachine } from "@dop/b-tree-node/method/remove/workflow/state-machine";
 
 /**
  * 子の結果を親に取り込む

@@ -5,13 +5,6 @@ import { locateKey } from "./locate-key";
 import { removeFromChild } from "./remove-from-child";
 import { removeFromLeaf } from "./remove-from-leaf";
 
-/**
- * removeNode の段階
- *
- * @example
- * Step.locateKey(3)(根);
- * // => { kind: "KeyLocatedInInternal", node: 根, index: 0 }
- */
 export const Step = {
   locateKey,
   removeFromLeaf,

@@ -20,25 +20,25 @@ import { Workflow } from "./workflow";
  * // [1 | 2] はキー 1 と 2 を持つ葉（値は省略）
  *
  * // 葉から消して、下限を保つ
- * removeNode(2, 1)([1 | 2]);
+ * remove(2, 1)([1 | 2]);
  * // => { kind: "RemovedNode", parts: { entries: [2], children: [] }, isUnderflow: false }
  *
  * // 葉から消して、下限を下回る（直すのは親）
- * removeNode(2, 1)([1]);
+ * remove(2, 1)([1]);
  * // => { kind: "RemovedNode", parts: { entries: [], children: [] }, isUnderflow: true }
  *
  * // 内部ノードのキーを消す（直前のキー 2 を 3 の位置に移し、左の子から 2 を消す）
  * //        [3]                 [2]
  * //    ┌────┴───┐     →     ┌──┴──┐
  * // [1 | 2]    [4]         [1]   [4]
- * removeNode(2, 3)(node);
+ * remove(2, 3)(node);
  * // => { kind: "RemovedNode", parts: { entries: [2], children: [[1], [4]] }, isUnderflow: false }
  *
  * // 葉まで探しても見つからなければ、何も変えない
- * removeNode(2, 9)(node);
+ * remove(2, 9)(node);
  * // => { kind: "RemovedNode", parts: node と同じ形, isUnderflow: false }
  */
-export const removeNode: Workflow.StateMachine.RemoveNode =
+export const remove: Workflow.StateMachine.Remove =
   (minimumDegree, key) => (node) => {
     const located = Workflow.Step.locateKey(key)(node);
     switch (located.kind) {
@@ -52,7 +52,7 @@ export const removeNode: Workflow.StateMachine.RemoveNode =
         const found = Workflow.Step.findPredecessor(located);
         const removed = Workflow.Step.removeFromChild(
           minimumDegree,
-          removeNode,
+          remove,
         )(found);
         const absorbed = Workflow.Step.absorbChild(minimumDegree)(removed);
         return Workflow.Step.checkUnderflow(minimumDegree)(absorbed);
@@ -60,7 +60,7 @@ export const removeNode: Workflow.StateMachine.RemoveNode =
       case "KeyDelegatedToChild": {
         const removed = Workflow.Step.removeFromChild(
           minimumDegree,
-          removeNode,
+          remove,
         )(located);
         const absorbed = Workflow.Step.absorbChild(minimumDegree)(removed);
         return Workflow.Step.checkUnderflow(minimumDegree)(absorbed);

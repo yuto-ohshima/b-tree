@@ -2,9 +2,6 @@ import type { BTreeNode } from "@dop/b-tree-node/data";
 import type { Key } from "@dop/key";
 import type { State } from "../state";
 
-/**
- * removeNode の段階
- */
 export namespace StateMachine {
   /**
    * 最初の段階：このノードのどこに key があるかを調べる
@@ -40,20 +37,20 @@ export namespace StateMachine {
    * ワークフロー全体：ノードとその子孫から key を取り除き、キーの下限を保ったか確かめる
    * BTreeNode → RemovedNode
    */
-  export type RemoveNode = (
+  export type Remove = (
     minimumDegree: number,
     key: Key,
   ) => <V>(node: BTreeNode<V>) => State.RemovedNode<V>;
 
   /**
-   * 子ノードに対してワークフロー全体（RemoveNode）を最初からもう一度通し、子の下から消す（再帰）
+   * 子ノードに対してワークフロー全体（Remove）を最初からもう一度通し、子の下から消す（再帰）
    * KeyDelegatedToChild | PredecessorFound → ChildRemoved（ほかの状態は例外）
    *
-   * removeNode を import すると循環するので、引数で受け取る
+   * remove を import すると循環するので、引数で受け取る
    */
   export type RemoveFromChild = (
     minimumDegree: number,
-    removeNode: RemoveNode,
+    remove: Remove,
   ) => <V>(state: State.Union<V>) => State.ChildRemoved<V>;
 
   /**
