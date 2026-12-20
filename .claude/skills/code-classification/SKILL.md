@@ -39,7 +39,7 @@ src/oop は、同じ B-tree をオブジェクト指向で書いて比べるた�
 - action を呼ぶ関数は、それ自体も action になる（action は呼び出し元へ広がる）
 - 関数の中だけで閉じた書き換え（ローカル変数、自分で作った配列への push）は、外から見えないので calculation のまま
 - 引数で受け取ったものや、外と共有しているものを書き換える・読むと action になる
-- 例外を投げても、同じ入力なら必ず同じ例外になるなら calculation（Result で返すかは別の話）
+- 例外を投げても、同じ入力なら必ず同じ例外になるなら calculation
 - 関数を引数で受け取る関数は、渡される関数によって分類が変わる。calculation だけを渡す前提なら calculation
 
 ## 軸2: workflow
@@ -106,7 +106,6 @@ workflow は、calculation の中にも action の中にも置ける（例: `act
 | `isUnderflow(t)(parts)`（`Parts → boolean`） | calculation | 型が変わることは、分類に関係しない |
 | calculation の中に、確認用の `console.log` を1行足す | action | 画面に出すので、その1行で関数全体が action になる。確認が済んだら消す |
 | `() => HELP`（定数を返すだけの関数） | calculation | data そのものは `HELP`。それを返す関数は calculation |
-| `Result.succeed(x)` が返す値 | data | Result はただのデータ。Result を返す関数は、中身しだいで calculation |
 | dop 版の `main.ts` の `execute` | calculation | CLI の中にあっても、コマンドと木から次の木と文字列を返すだけなら calculation。画面に出すのは呼び出し元（repl） |
 
 ### workflow の判断
@@ -117,7 +116,6 @@ workflow は、calculation の中にも action の中にも置ける（例: `act
 | `insertNode` | 今はふつうの calculation | 分岐が多いので、workflow にする候補 |
 | CLI の入力ループ（読む → コマンドにした → 次の木にした → 画面に出した） | action の workflow（候補） | 入口と出口が action で、真ん中が calculation |
 | `toSearchedKey`（BTreeNode → SearchedKey） | step | 状態を次の状態へ移す段階 |
-| `brokenTreeFrom`（例外 → BrokenTree） | helper | 状態を作るが、ワークフローの段階ではない |
 | `absorbChild`（子の CheckedNode を親の RemovedNode に取り込む） | helper | 状態を扱うが、`toRemovedNode` の中で使う部品 |
 | `rebalance`（Parts → Parts、step から呼ばれる） | workflow の外の calculation | 状態の型を扱わない。step から呼ばれても step や helper にはしない |
 | 状態の型を返すが、どこからも段階としてつながれていない関数 | helper | step はワークフローから直接つなぐものだけ |

@@ -1,7 +1,6 @@
 import type { BTree } from "@dop/b-tree/data";
 import { buildNode, removeNode } from "@dop/b-tree-node";
 import type { Key } from "@dop/key";
-import { Result } from "@praha/byethrow";
 import { elementAt } from "@util";
 
 /**
@@ -26,12 +25,7 @@ import { elementAt } from "@util";
 export const remove =
   (key: Key) =>
   <V>(tree: BTree<V>): BTree<V> => {
-    const removed = removeNode(tree.minimumDegree, key)(tree.root);
-    // removeNode の失敗（木が壊れていた）は、木全体の remove ではまだ Result にせず例外にする
-    if (Result.isFailure(removed)) {
-      throw new Error(removed.error.message);
-    }
-    const result = removed.value;
+    const result = removeNode(tree.minimumDegree, key)(tree.root);
     switch (result.kind) {
       case "balanced":
         return { ...tree, root: result.node };

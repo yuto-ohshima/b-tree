@@ -83,21 +83,21 @@ b-tree-node/method/                            （まだ calculation/ に揃え�
         │   ├── to-searched-key/  to-checked-node/
         │   └── to-removed-node/
         │       └── helper/absorb-child/       toRemovedNode だけが使う状態の操作（2）
-        └── helper/broken-tree-from/           複数の状態の操作から使う（4）
 ```
 
 ## 4. 名前
 
 - 段階（`workflow/step/`）は、A から B へ移すので `to` + 出力の状態の型名にする（例: `toSearchedKey`、`toCheckedNode`）
-- `to` で始めるのは段階だけ。状態に対する操作には付けない（例: `brokenTreeFrom`、`absorbChild`）
+- `to` で始めるのは段階だけ。状態に対する操作には付けない（例: `absorbChild`）
 - 状態の型は、動作が終わった後の状態として過去形にする（例: `SearchedKey`、`RemovedNode`、`CheckedNode`）
 - 状態がいくつかに分かれるときは、状態ごとに型を定義して union でまとめる（例: `CheckedNode = BalancedNode | UnderflowedNode`）
 - 識別子は英語。日本語で動作を考えてから名前を付ける
 
 ## 5. 失敗の扱い
 
-- ワークフローの失敗は、例外ではなく Result（`@praha/byethrow`）の値で返す
-- データに対する操作が投げる例外は、それを使う段階で Result にする
+- 失敗は例外で表す。Result 型は使わない
+- 木が壊れているなど、正しく使えば起きない失敗は、データに対する操作が投げる例外をそのまま呼び出し元へ伝える
+- 入力が正しくないなど、起こりうる失敗も例外で表す（例: 最小次数が2以上の整数でなければ `init` が例外を投げる）
 
 ## 6. 書き方
 

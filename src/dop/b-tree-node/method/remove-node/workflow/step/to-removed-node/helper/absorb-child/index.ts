@@ -1,17 +1,12 @@
 import type { Parts } from "@dop/b-tree-node/data";
 import { rebalance } from "@dop/b-tree-node/method/remove-node/calculation";
-import { brokenTreeFrom } from "@dop/b-tree-node/method/remove-node/workflow/helper";
-import type {
-  CheckedNode,
-  RemoveNodeError,
-} from "@dop/b-tree-node/method/remove-node/workflow/state";
-import { Result } from "@praha/byethrow";
+import type { CheckedNode } from "@dop/b-tree-node/method/remove-node/workflow/state";
 
 /**
  * 子（children[i]）から消して確かめた結果（CheckedNode）を、取り込んだ親（RemovedNode）にする
  * 子が下限を保っていれば子を入れ替えるだけ
  * 下回っていれば、兄弟から借りるか併合して直す
- * 直す途中で木が壊れていると分かれば、broken-tree で失敗する
+ * 直す途中で木が壊れていると分かれば、例外を投げる
  *
  * @example
  * // 子が下限を保っていれば、children[i] を入れ替えるだけ
@@ -25,16 +20,8 @@ import { Result } from "@praha/byethrow";
  */
 export const absorbChild =
   <V>(minimumDegree: number, i: number, child: CheckedNode<V>) =>
-  (parts: Parts<V>): Result.Result<Parts<V>, RemoveNodeError> => {
-    if (child.kind === "balanced") {
-      return Result.succeed({
-        ...parts,
-        children: parts.children.with(i, child.node),
-      });
-    }
-
-    return Result.try({
-      try: () => rebalance(minimumDegree, i, child.removed)(parts),
-      catch: brokenTreeFrom,
-    });
+  (parts: Parts<V>): Parts<V> => {
+    return child.kind === "balanced"
+      ? { ...parts, children: parts.children.with(i, child.node) }
+      : rebalance(minimumDegree, i, child.removed)(parts);
   };
