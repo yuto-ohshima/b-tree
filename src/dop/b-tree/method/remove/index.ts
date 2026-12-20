@@ -25,21 +25,13 @@ import { elementAt } from "@util";
 export const remove =
   (key: Key) =>
   <V>(tree: BTree<V>): BTree<V> => {
-    const result = removeNode(tree.minimumDegree, key)(tree.root);
-    switch (result.kind) {
-      case "BalancedNode":
-        return { ...tree, root: result.node };
-      case "UnderflowedNode": {
-        const { entries, children } = result.removed;
-        return {
-          ...tree,
-          root:
-            entries.length === 0 && children.length > 0
-              ? elementAt(0)(children)
-              : buildNode(result.removed),
-        };
-      }
-      default:
-        throw new Error("Invalid remove kind");
-    }
+    const removed = removeNode(tree.minimumDegree, key)(tree.root);
+    const { entries, children } = removed.parts;
+    return {
+      ...tree,
+      root:
+        removed.underflowed && entries.length === 0 && children.length > 0
+          ? elementAt(0)(children)
+          : buildNode(removed.parts),
+    };
   };

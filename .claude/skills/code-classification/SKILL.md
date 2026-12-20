@@ -56,7 +56,7 @@ workflow は「状態を定義し、状態を移す段階をつないで組み�
 | --- | --- | --- |
 | state | 途中の状態（data） | 過去形の名前。状態ごとに型を定義し、union でまとめる。`kind` の値は型名と同じ |
 | state-machine | 段階の型（設計） | どの状態から、何を使って、どの状態へ移るかを型だけで書く |
-| step | 状態を次の状態へ移す関数（実装） | ワークフローから直接つなぐ。state-machine の型を型注釈で付ける。最初の段階は `initialize`、残りは `to` + 次の状態 |
+| step | 状態を次の状態へ移す関数（実装） | ワークフローから直接つなぐ。state-machine の型を型注釈で付ける。名前は、その状態のときに何をするかを表す具体的な動詞（例: `locateKey`、`checkUnderflow`） |
 | helper | step を助ける、状態を扱う関数 | 段階ではないもの。名前に `to` を付けない |
 
 - 状態の型を1つも扱わない関数は、step や helper ではなく、ふつうの calculation（または action）として workflow の外に置く
@@ -104,7 +104,7 @@ workflow は、calculation の中にも action の中にも置ける（例: `act
 | oop 版の `tree.search(key)` | action | 自分自身は書き換えないが、書き換わりうる木（`this`）を読むので、いつ呼ぶかで結果が変わる。dop 版の `search(key)(tree)` は、不変の木を引数で受け取るので calculation |
 | oop 版の `lowerBound`（中で `let lo` を書き換えるループ） | calculation | 書き換えは関数の中で閉じていて、外から見えない |
 | `elementAt(i)(list)`（範囲外で例外を投げる） | calculation | 同じ入力なら必ず同じ例外になる |
-| `toRemovedNode(t, removeNode)(searched)`（関数を受け取る） | calculation | 受け取る `removeNode` が calculation なので。action を渡すなら、この関数も action になる |
+| `removeFromChild(t, removeNode)(state)`（関数を受け取る） | calculation | 受け取る `removeNode` が calculation なので。action を渡すなら、この関数も action になる |
 | `isUnderflow(t)(parts)`（`Parts → boolean`） | calculation | 型が変わることは、分類に関係しない |
 | calculation の中に、確認用の `console.log` を1行足す | action | 画面に出すので、その1行で関数全体が action になる。確認が済んだら消す |
 | `() => HELP`（定数を返すだけの関数） | calculation | data そのものは `HELP`。それを返す関数は calculation |
@@ -117,10 +117,11 @@ workflow は、calculation の中にも action の中にも置ける（例: `act
 | `removeNode` | calculation の workflow | 分岐が多いので workflow で組み立てる。段階はすべて calculation |
 | `insertNode` | 今はふつうの calculation | 分岐が多いので、workflow にする候補 |
 | CLI の入力ループ（読む → コマンドにした → 次の木にした → 画面に出した） | action の workflow（候補） | 入口と出口が action で、真ん中が calculation |
-| `initialize`（key と BTreeNode → SearchedKey） | step（最初の段階） | ワークフローの外のデータから、最初の状態を作る |
-| `toRemovedNode`（SearchedKey → RemovedNode） | step | 状態を次の状態へ移す段階 |
-| `toChildRemoved`（PlannedRemoval → PlannedLeafRemoval \| ChildRemoved \| PlannedNoRemoval） | step（再帰） | 子に対してワークフローをもう一度まわす再帰も、1つの段階にする。再帰が要らない状態はそのまま通すので、戻り値は union になる |
-| 子の結果を親に取り込む処理 | step（`toRemovedNode`） | 状態を次の状態へ移す（ChildRemoved → RemovedNode）ので、helper ではなく段階にする |
+| `locateKey`（key と BTreeNode → KeyInLeaf \| KeyNotInLeaf \| KeyInInternal \| KeyBelowChild） | step（最初の段階） | ワークフローの外のデータから、最初の状態を作る。流れの分かれ目なので union を返す |
+| `removeFromLeaf`（KeyInLeaf → RemovedFromLeaf） | step | 状態を1つ次の状態へ移す段階。出力は1つの状態に決める。ありえない状態なら最初に例外を投げる |
+| `removeFromChild`（KeyBelowChild \| PredecessorFound → ChildRemoved） | step（再帰） | 子に対してワークフロー全体を最初からもう一度通す再帰も、1つの段階にする |
+| `absorbChild`（ChildRemoved → ChildAbsorbed） | step | 子の結果を親に取り込むのも、状態を次の状態へ移すので段階にする |
+| `checkUnderflow`（RemovedFromLeaf \| ChildAbsorbed \| KeyNotInLeaf → RemovedNode） | step（最後の段階） | どの流れも、この1つの段階で終える。下限を下回ったかは、状態を分けず `underflowed` で持つ |
 | `rebalance`（Parts → Parts、step から呼ばれる） | workflow の外の calculation | 状態の型を扱わない。step から呼ばれても step や helper にはしない |
 | 状態の型を返すが、どこからも段階としてつながれていない関数 | helper | step はワークフローから直接つなぐものだけ |
 

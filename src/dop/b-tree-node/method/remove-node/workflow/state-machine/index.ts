@@ -1,72 +1,81 @@
 import type { BTreeNode } from "@dop/b-tree-node/data";
 import type { Key } from "@dop/key";
-import type * as State from "../state";
+import type { State } from "../state";
 
 /**
- * ワークフロー全体：ノードとその子孫から key を取り除き、足りているか確かめる
- * BTreeNode → CheckedNode
+ * removeNode の段階
  */
-type RemoveNode = (
-  minimumDegree: number,
-  key: Key,
-) => <V>(node: BTreeNode<V>) => State.CheckedNode<V>;
+export namespace StateMachine {
+  /**
+   * 最初の段階：このノードのどこに key があるかを調べる
+   * BTreeNode → KeyInLeaf | KeyNotInLeaf | KeyInInternal | KeyBelowChild
+   */
+  export type LocateKey = (
+    key: Key,
+  ) => <V>(
+    node: BTreeNode<V>,
+  ) =>
+    | State.KeyInLeaf<V>
+    | State.KeyNotInLeaf<V>
+    | State.KeyInInternal<V>
+    | State.KeyBelowChild<V>;
 
-/**
- * 最初の段階：ワークフローの外のデータ（key とノード）から、最初の状態を作る
- * BTreeNode → SearchedKey
- */
-type Initialize = (key: Key) => <V>(node: BTreeNode<V>) => State.SearchedKey<V>;
+  /**
+   * 葉から key の組を消す
+   * KeyInLeaf → RemovedFromLeaf
+   */
+  export type RemoveFromLeaf = <V>(
+    state: State.KeyInLeaf<V>,
+  ) => State.RemovedFromLeaf<V>;
 
-/**
- * 探した結果から、このノードでどこから何を消すかを決める
- * SearchedKey → PlannedRemoval
- */
-type ToPlannedRemoval = <V>(
-  searched: State.SearchedKey<V>,
-) => State.PlannedRemoval<V>;
+  /**
+   * 内部ノードの key の直前の組を探す
+   * KeyInInternal → PredecessorFound
+   */
+  export type FindPredecessor = <V>(
+    state: State.KeyInInternal<V>,
+  ) => State.PredecessorFound<V>;
 
-/**
- * 子から消すと決めたときだけ、子に対してワークフロー全体（RemoveNode）をもう一度まわす（再帰）
- * PlannedRemoval → PlannedLeafRemoval | ChildRemoved | PlannedNoRemoval
- *
- * 子から消すときは、受け取った removeNode を使う（removeNode を import すると循環するため）
- */
-type ToChildRemoved = (
-  minimumDegree: number,
-  removeNode: RemoveNode,
-) => <V>(
-  planned: State.PlannedRemoval<V>,
-) =>
-  | State.PlannedLeafRemoval<V>
-  | State.ChildRemoved<V>
-  | State.PlannedNoRemoval<V>;
+  /**
+   * ワークフロー全体：ノードとその子孫から key を取り除き、キーの下限を保ったか確かめる
+   * BTreeNode → RemovedNode
+   */
+  export type RemoveNode = (
+    minimumDegree: number,
+    key: Key,
+  ) => <V>(node: BTreeNode<V>) => State.RemovedNode<V>;
 
-/**
- * 葉から消すか、子の結果を親に取り込むかして、このノードから key を消した形にする
- * PlannedLeafRemoval | ChildRemoved | PlannedNoRemoval → RemovedNode
- */
-type ToRemovedNode = (
-  minimumDegree: number,
-) => <V>(
-  resolved:
-    | State.PlannedLeafRemoval<V>
-    | State.ChildRemoved<V>
-    | State.PlannedNoRemoval<V>,
-) => State.RemovedNode<V>;
+  /**
+   * 子ノードに対してワークフロー全体（RemoveNode）を最初からもう一度通し、子の下から消す（再帰）
+   * KeyBelowChild | PredecessorFound → ChildRemoved
+   *
+   * removeNode を import すると循環するので、引数で受け取る
+   */
+  export type RemoveFromChild = (
+    minimumDegree: number,
+    removeNode: RemoveNode,
+  ) => <V>(
+    state: State.KeyBelowChild<V> | State.PredecessorFound<V>,
+  ) => State.ChildRemoved<V>;
 
-/**
- * 消した後のノードが、キーの下限を保っているか確かめる
- * RemovedNode → CheckedNode
- */
-type ToCheckedNode = (
-  minimumDegree: number,
-) => <V>(removed: State.RemovedNode<V>) => State.CheckedNode<V>;
+  /**
+   * 子の結果を親に取り込む
+   * ChildRemoved → ChildAbsorbed
+   */
+  export type AbsorbChild = (
+    minimumDegree: number,
+  ) => <V>(state: State.ChildRemoved<V>) => State.ChildAbsorbed<V>;
 
-export type {
-  Initialize,
-  RemoveNode,
-  ToCheckedNode,
-  ToChildRemoved,
-  ToPlannedRemoval,
-  ToRemovedNode,
-};
+  /**
+   * このノードでの削除を終え、キーの下限を下回ったか確かめる
+   * RemovedFromLeaf | ChildAbsorbed | KeyNotInLeaf → RemovedNode
+   */
+  export type CheckUnderflow = (
+    minimumDegree: number,
+  ) => <V>(
+    state:
+      | State.RemovedFromLeaf<V>
+      | State.ChildAbsorbed<V>
+      | State.KeyNotInLeaf<V>,
+  ) => State.RemovedNode<V>;
+}

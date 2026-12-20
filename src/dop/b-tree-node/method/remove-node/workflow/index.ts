@@ -1,3 +1,3 @@
-export type * as State from "./state";
-export type * as StateMachine from "./state-machine";
+export type { State } from "./state";
+export type { StateMachine } from "./state-machine";
 export * from "./step";

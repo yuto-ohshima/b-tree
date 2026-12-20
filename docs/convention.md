@@ -45,11 +45,19 @@ data・calculation・action の分類と、workflow（state・step・helper）�
 - 振る舞いの関数（例: `removeNode`）は `<操作>/index.ts` に定義する。`workflow/index.ts` には定義しない
 - 段階は、まず `state-machine/` に型として定義し（設計）、`step/` でその型を実装する（『Domain Modeling Made Functional』と同じ考え方）
   - 振る舞いの関数そのもの（例: `RemoveNode`）の型も `state-machine/` に置き、`<操作>/index.ts` で型注釈を付ける
-- ワークフローをもう一度まわす再帰（子に対して振る舞い全体を呼ぶなど）は、独立した段階にし、state-machine の型で表す
-  - 再帰が要らない状態は、その段階をそのまま通して次へ渡すので、戻り値は union になる（例: `ToChildRemoved` は `PlannedLeafRemoval | ChildRemoved | PlannedNoRemoval` を返す）
-  - 子の結果を親に取り込むのも、その次の段階にする
-- 状態と段階の型は、名前空間を付けて呼ぶ（例: `State.SearchedKey`、`StateMachine.ToRemovedNode`）
-  - TS の `namespace` は使わず、バレルで `export type * as State from "./state"` のように公開するか、`import type * as State from ".../state"` で読み込む
+- 状態は `state/index.ts` の1ファイルにまとめて定義する。1つの状態は1つの型にし、状態の中で union を組まない
+- 段階が出力する状態は1つに決める。ありえない遷移は、この型でコンパイル時に防ぐ
+  - 入力には、遷移元として許す状態を union で並べてよい（例: `CheckUnderflow` は `RemovedFromLeaf | ChildAbsorbed | KeyNotInLeaf` を受け取る）
+  - 段階の中で、どの状態へ移るかを分岐させない
+  - 受け取った状態がありえないもの（入力の型にない kind）なら、段階の最初で例外を投げる（early throw）
+- union が出てくるのは、流れが分かれるところだけ。どの段階を呼ぶかは、ワークフロー（`<操作>/index.ts`）が `kind` などを見て決める
+  - 最初の段階（removeNode では `locateKey`）は、分かれ目なので union を返してよい
+- 再帰は、子に対してワークフロー全体を最初の段階からもう一度通す段階にし、state-machine の型で表す（例: `RemoveFromChild`）
+  - ワークフローの関数を import すると循環するので、引数で受け取る
+  - 子の結果を親に取り込むのは、その次の段階にする
+- 状態と段階の型は、名前空間を付けて呼ぶ（例: `State.KeyInLeaf`、`StateMachine.RemoveFromChild`）
+  - `state/index.ts` と `state-machine/index.ts` は、型を TS の `namespace`（`export namespace State { ... }`、`export namespace StateMachine { ... }`）で定義する。1つずつの named export にはしない
+  - 使う側は `import type { State } from ".../state"` で読み込む
 - `workflow/` には、データに対する操作を入れない
 - ワークフローにするのは、分岐の多い振る舞いだけ。それ以外は `calculation/` のふつうの関数で書く
 
@@ -86,23 +94,26 @@ b-tree-node/method/                            （まだ calculation/ に揃え�
     │   └── rebalance/
     │       └── calculation/                   rebalance だけが使う（2）
     └── workflow/
-        ├── state/
+        ├── state/                             すべての状態を1ファイルに定義
         ├── state-machine/
         ├── step/
-        │   └── initialize/  to-planned-removal/  to-child-removed/  to-removed-node/  to-checked-node/
+        │   ├── locate-key/  remove-from-leaf/  find-predecessor/
+        │   └── remove-from-child/  absorb-child/  check-underflow/
 ```
 
 ## 4. 名前
 
-- 最初の段階は `initialize` にする。ワークフローの外のデータから、最初の状態を作る段階（例: key とノードから `SearchedKey` を作る）
-- 残りの段階は、A から B へ移すので `to` + 出力の状態の型名にする（例: `toRemovedNode`、`toCheckedNode`）
-- state-machine の型の名前は、段階の名前を大文字で始めたもの（例: `Initialize`、`ToRemovedNode`）
-- `to` で始めるのは段階だけ。状態に対する操作（helper）には付けない
-- 状態の型は、動作が終わった後の状態として過去形にする（例: `SearchedKey`、`RemovedNode`、`CheckedNode`）
-- 状態がいくつかに分かれるときは、状態ごとに型を定義して union でまとめる（例: `CheckedNode = BalancedNode | UnderflowedNode`）
-- 状態を見分ける `kind` の値は、その状態の型名と同じ文字列にする（例: `kind: "BalancedNode"`）
+- 最初の段階も、ほかの段階と同じく、何をするかを表す具体的な動詞にする。ワークフローの外のデータから、最初の状態を作る段階（例: key とノードのどこに key があるかを調べる `locateKey`）
+- 残りの段階は、その状態のときに何をするか・どうなるかを表す具体的な動詞にする（例: `removeFromLeaf`、`absorbChild`、下限を下回ったか確かめる `checkUnderflow`）
+  - `to` + 状態の型名のような、コードの都合を表す名前にしない
+- state-machine の型の名前は、段階の名前を大文字で始めたもの（例: `Initialize`、`AbsorbChild`）
+- 段階が受け取る状態の引数の名前は `state` にする（例: `(minimumDegree) => (state) => ...`）。ワークフローの外から来るデータ（`locateKey` が受け取るノードなど）は、そのデータの名前のままにする
+- 状態の型は、動作が終わった後の状態として過去形にする（例: `RemovedFromLeaf`、`ChildRemoved`、`RemovedNode`）
+- 状態がいくつかに分かれるときは、状態ごとに型を定義する。union にまとめた名前は付けない
+- 結果の違いが、持つデータの形でなく値だけなら、状態を分けずにフィールド（bool など）で持つ（例: `RemovedNode` の `underflowed`）
+- 状態を見分ける `kind` の値は、その状態の型名と同じ文字列にする（例: `kind: "RemovedNode"`）
 - 1つの状態で表しきれないときは、状態を分ける。状態が粗いと、型で縛れないドメインの知識が増える
-- 前の状態から引き継ぐ値は、次の状態の型にもう一度フィールドとして持たせる（例: `FoundInInternal` は `predecessor` を持つ）
+- 前の状態から引き継ぐ値は、次の状態の型にもう一度フィールドとして持たせる（例: `PredecessorFound` は `node` と `index` も持つ）
 - 識別子は英語。日本語で動作を考えてから名前を付ける
 
 ## 5. 失敗の扱い
@@ -115,13 +126,16 @@ b-tree-node/method/                            （まだ calculation/ に揃え�
 
 - 変わりにくいものを先に、変わりやすいものを後に受け取る
 - 順番は「設定と依存（最小次数、外から渡す関数）→ 外から来る入力（消す key など）→ 状態やデータ（最後）」
-  - 例: `toRemovedNode(minimumDegree, removeNode)(searched)`、`initialize(key)(node)`
+  - 例: `removeFromChild(minimumDegree, removeNode)(state)`、`locateKey(key)(node)`
 - データを最後にすると、設定と依存だけを先に渡した関数を作って使い回せる（部分適用）。関数を順につなぐときも、そのまま並べられる
 
 ## 7. 書き方
 
 - 関数の中で関数を定義しない（その場で渡すコールバックは除く）
 - コメントには、そのコード自身のこと（何をするか、どんな状態を作れないか）を書く。この規約の内容（引数の順番、関数の置き場所など）はコメントに書かない
-- 型はファイルの末尾で `export type { ... }` としてまとめて公開する
+- 型はファイルの末尾で `export type { ... }` としてまとめて公開する（state と state-machine は `namespace` で定義する）
+- 定義に時系列があるときは、起きる順に上から下へ定義して、時系列を表す（例: 状態と段階は、ワークフローで起きる順に並べる）
+- 時系列のない定義は、その定義が使う定義の近くに置く（例: ワークフロー全体の型 `RemoveNode` は、それを受け取る `RemoveFromChild` のすぐ前）
+- フィールドがすべて readonly なら、1つずつ `readonly` を付けず、`Readonly<{ ... }>` で包む
 - コメントに句点（。）を使わない。文が続くときは改行する
 - 関数の JSDoc には、実行例（`@example`）を付ける
