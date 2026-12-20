@@ -35,25 +35,49 @@ export const toSearchedKey =
       try: (): SearchedKey<V> => {
         const index = lowerBound(key)(node.entries.map((entry) => entry.key));
         const found = equal(node.entries[index]?.key, key);
+        switch (node.kind) {
+          case "leaf":
+            return found
+              ? { kind: "found-in-leaf", node, index }
+              : { kind: "not-found", node };
+          case "internal": {
+            const child = elementAt(index)(node.children);
 
-        if (node.kind === "leaf") {
-          return found
-            ? { kind: "found-in-leaf", node, index }
-            : { kind: "not-found", node };
+            if (!found) {
+              return { kind: "delegated-to-child", node, key, index, child };
+            }
+
+            const leaf = rightmostLeaf(child);
+            return {
+              kind: "found-in-internal",
+              node,
+              index,
+              child,
+              predecessor: elementAt(leaf.entries.length - 1)(leaf.entries),
+            };
+          }
+          default:
+            throw new Error("Invalid node kind");
         }
 
-        const child = elementAt(index)(node.children);
-        if (!found) {
-          return { kind: "delegated-to-child", node, key, index, child };
-        }
-        const leaf = rightmostLeaf(child);
-        return {
-          kind: "found-in-internal",
-          node,
-          index,
-          child,
-          predecessor: elementAt(leaf.entries.length - 1)(leaf.entries),
-        };
+        // if (node.kind === "leaf") {
+        //   return found
+        //     ? { kind: "found-in-leaf", node, index }
+        //     : { kind: "not-found", node };
+        // }
+
+        // const child = elementAt(index)(node.children);
+        // if (!found) {
+        //   return { kind: "delegated-to-child", node, key, index, child };
+        // }
+        // const leaf = rightmostLeaf(child);
+        // return {
+        //   kind: "found-in-internal",
+        //   node,
+        //   index,
+        //   child,
+        //   predecessor: elementAt(leaf.entries.length - 1)(leaf.entries),
+        // };
       },
       catch: brokenTreeFrom,
     });

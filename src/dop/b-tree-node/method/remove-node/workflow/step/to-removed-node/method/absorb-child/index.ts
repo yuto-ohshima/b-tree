@@ -32,6 +32,7 @@ export const absorbChild =
         children: parts.children.with(i, child.node),
       });
     }
+
     return Result.try({
       try: () => rebalance(minimumDegree, i, child.removed)(parts),
       catch: brokenTreeFrom,
