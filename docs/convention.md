@@ -36,12 +36,17 @@ data・calculation・action の分類と、workflow（state・step・helper）�
 ├── index.ts      振る舞いの関数そのもの（workflow の段階をつなぐだけ）
 ├── calculation/  この振る舞いの中でだけ使う、データに対する操作
 └── workflow/
-    ├── state/    振る舞いの状態（型）
-    ├── step/     状態を移す段階（ワークフローから直接つなぐもの）
-    └── helper/   状態に対する操作（段階ではないもの）
+    ├── state/          振る舞いの状態（型）
+    ├── state-machine/  段階の型（設計）。どの状態から、何を使って、どの状態へ移るか
+    ├── step/           段階の実装。state-machine の型を型注釈で付ける
+    └── helper/         状態に対する操作（段階ではないもの）
 ```
 
 - 振る舞いの関数（例: `removeNode`）は `<操作>/index.ts` に定義する。`workflow/index.ts` には定義しない
+- 段階は、まず `state-machine/` に型として定義し（設計）、`step/` でその型を実装する（『Domain Modeling Made Functional』と同じ考え方）
+  - 振る舞いの関数そのもの（例: `RemoveNode`）の型も `state-machine/` に置き、`<操作>/index.ts` で型注釈を付ける
+- 状態と段階の型は、名前空間を付けて呼ぶ（例: `State.SearchedKey`、`StateMachine.ToRemovedNode`）
+  - TS の `namespace` は使わず、バレルで `export type * as State from "./state"` のように公開するか、`import type * as State from ".../state"` で読み込む
 - `workflow/` には、データに対する操作を入れない
 - ワークフローにするのは、分岐の多い振る舞いだけ。それ以外は `calculation/` のふつうの関数で書く
 
@@ -79,18 +84,24 @@ b-tree-node/method/                            （まだ calculation/ に揃え�
     │       └── calculation/                   rebalance だけが使う（2）
     └── workflow/
         ├── state/
+        ├── state-machine/
         ├── step/
-        │   ├── to-searched-key/  to-checked-node/
+        │   ├── initialize/  to-checked-node/
         │   └── to-removed-node/
         │       └── helper/absorb-child/       toRemovedNode だけが使う状態の操作（2）
 ```
 
 ## 4. 名前
 
-- 段階（`workflow/step/`）は、A から B へ移すので `to` + 出力の状態の型名にする（例: `toSearchedKey`、`toCheckedNode`）
+- 最初の段階は `initialize` にする。ワークフローの外のデータから、最初の状態を作る段階（例: key とノードから `SearchedKey` を作る）
+- 残りの段階は、A から B へ移すので `to` + 出力の状態の型名にする（例: `toRemovedNode`、`toCheckedNode`）
+- state-machine の型の名前は、段階の名前を大文字で始めたもの（例: `Initialize`、`ToRemovedNode`）
 - `to` で始めるのは段階だけ。状態に対する操作には付けない（例: `absorbChild`）
 - 状態の型は、動作が終わった後の状態として過去形にする（例: `SearchedKey`、`RemovedNode`、`CheckedNode`）
 - 状態がいくつかに分かれるときは、状態ごとに型を定義して union でまとめる（例: `CheckedNode = BalancedNode | UnderflowedNode`）
+- 状態を見分ける `kind` の値は、その状態の型名と同じ文字列にする（例: `kind: "BalancedNode"`）
+- 1つの状態で表しきれないときは、状態を分ける。状態が粗いと、型で縛れないドメインの知識が増える
+- 前の状態から引き継ぐ値は、次の状態の型にもう一度フィールドとして持たせる（例: `FoundInInternal` は `predecessor` を持つ）
 - 識別子は英語。日本語で動作を考えてから名前を付ける
 
 ## 5. 失敗の扱い
@@ -99,9 +110,17 @@ b-tree-node/method/                            （まだ calculation/ に揃え�
 - 木が壊れているなど、正しく使えば起きない失敗は、データに対する操作が投げる例外をそのまま呼び出し元へ伝える
 - 入力が正しくないなど、起こりうる失敗も例外で表す（例: 最小次数が2以上の整数でなければ `init` が例外を投げる）
 
-## 6. 書き方
+## 6. 引数の順番（カリー化）
+
+- 変わりにくいものを先に、変わりやすいものを後に受け取る
+- 順番は「設定と依存（最小次数、外から渡す関数）→ 外から来る入力（消す key など）→ 状態やデータ（最後）」
+  - 例: `toRemovedNode(minimumDegree, removeNode)(searched)`、`initialize(key)(node)`
+- データを最後にすると、設定と依存だけを先に渡した関数を作って使い回せる（部分適用）。関数を順につなぐときも、そのまま並べられる
+
+## 7. 書き方
 
 - 関数の中で関数を定義しない（その場で渡すコールバックは除く）
+- コメントには、そのコード自身のこと（何をするか、どんな状態を作れないか）を書く。この規約の内容（引数の順番、関数の置き場所など）はコメントに書かない
 - 型はファイルの末尾で `export type { ... }` としてまとめて公開する
 - コメントに句点（。）を使わない。文が続くときは改行する
 - 関数の JSDoc には、実行例（`@example`）を付ける

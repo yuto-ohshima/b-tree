@@ -27,9 +27,9 @@ export const remove =
   <V>(tree: BTree<V>): BTree<V> => {
     const result = removeNode(tree.minimumDegree, key)(tree.root);
     switch (result.kind) {
-      case "balanced":
+      case "BalancedNode":
         return { ...tree, root: result.node };
-      case "underflowed": {
+      case "UnderflowedNode": {
         const { entries, children } = result.removed;
         return {
           ...tree,

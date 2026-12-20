@@ -54,8 +54,9 @@ workflow は「状態を定義し、状態を移す段階をつないで組み�
 
 | 種類 | 中身 | 決まり |
 | --- | --- | --- |
-| state | 途中の状態（data） | 過去形の名前。状態ごとに型を定義し、union でまとめる |
-| step | 状態を次の状態へ移す関数 | ワークフローから直接つなぐ。名前は `to` + 次の状態 |
+| state | 途中の状態（data） | 過去形の名前。状態ごとに型を定義し、union でまとめる。`kind` の値は型名と同じ |
+| state-machine | 段階の型（設計） | どの状態から、何を使って、どの状態へ移るかを型だけで書く |
+| step | 状態を次の状態へ移す関数（実装） | ワークフローから直接つなぐ。state-machine の型を型注釈で付ける。最初の段階は `initialize`、残りは `to` + 次の状態 |
 | helper | step を助ける、状態を扱う関数 | 段階ではないもの。名前に `to` を付けない |
 
 - 状態の型を1つも扱わない関数は、step や helper ではなく、ふつうの calculation（または action）として workflow の外に置く
@@ -72,6 +73,7 @@ workflow は「状態を定義し、状態を移す段階をつないで組み�
 │       ├── calculation/         この操作の中でだけ使う calculation
 │       └── workflow/            この操作の組み立て方（必要なときだけ）
 │           ├── state/
+│           ├── state-machine/
 │           ├── step/
 │           └── helper/
 └── action/                      副作用のある関数（必要なときだけ）
@@ -115,7 +117,8 @@ workflow は、calculation の中にも action の中にも置ける（例: `act
 | `removeNode` | calculation の workflow | 分岐が多いので workflow で組み立てる。段階はすべて calculation |
 | `insertNode` | 今はふつうの calculation | 分岐が多いので、workflow にする候補 |
 | CLI の入力ループ（読む → コマンドにした → 次の木にした → 画面に出した） | action の workflow（候補） | 入口と出口が action で、真ん中が calculation |
-| `toSearchedKey`（BTreeNode → SearchedKey） | step | 状態を次の状態へ移す段階 |
+| `initialize`（key と BTreeNode → SearchedKey） | step（最初の段階） | ワークフローの外のデータから、最初の状態を作る |
+| `toRemovedNode`（SearchedKey → RemovedNode） | step | 状態を次の状態へ移す段階 |
 | `absorbChild`（子の CheckedNode を親の RemovedNode に取り込む） | helper | 状態を扱うが、`toRemovedNode` の中で使う部品 |
 | `rebalance`（Parts → Parts、step から呼ばれる） | workflow の外の calculation | 状態の型を扱わない。step から呼ばれても step や helper にはしない |
 | 状態の型を返すが、どこからも段階としてつながれていない関数 | helper | step はワークフローから直接つなぐものだけ |

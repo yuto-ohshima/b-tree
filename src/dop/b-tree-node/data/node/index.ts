@@ -5,8 +5,6 @@ import type { NonEmptyArray } from "@util";
  * B-tree のノード
  * 葉か内部ノードのどちらか
  *
- * ただのデータで、振る舞いは持たない
- * このデータを扱う関数は method/ にあり、どれも元のノードを書き換えずに新しいノードを返す
  * 葉か内部ノードかは kind で分かれるので、「葉なのに子がある」「内部ノードなのにキーがない」状態は作れない
  */
 type BTreeNode<V> = LeafBTreeNode<V> | InternalBTreeNode<V>;

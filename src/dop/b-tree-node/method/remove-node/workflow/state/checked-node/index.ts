@@ -5,7 +5,7 @@ import type { RemovedNode } from "../removed-node";
  * キーの数が下限（t - 1 個）以上を保った
  */
 type BalancedNode<V> = {
-  readonly kind: "balanced";
+  readonly kind: "BalancedNode";
   readonly node: BTreeNode<V>;
 };
 
@@ -15,7 +15,7 @@ type BalancedNode<V> = {
  * B-tree の条件を満たさないので、BTreeNode にせず消した後の形のまま持つ
  */
 type UnderflowedNode<V> = {
-  readonly kind: "underflowed";
+  readonly kind: "UnderflowedNode";
   readonly removed: RemovedNode<V>;
 };
 

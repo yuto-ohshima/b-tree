@@ -10,7 +10,7 @@ import type { Key } from "@dop/key";
  * 葉で key を見つけた
  */
 type FoundInLeaf<V> = {
-  readonly kind: "found-in-leaf";
+  readonly kind: "FoundInLeaf";
   readonly node: LeafBTreeNode<V>;
   /**
    * key の位置
@@ -23,7 +23,7 @@ type FoundInLeaf<V> = {
  * 直前の組（左の子の下で一番大きい組）も見つけてある
  */
 type FoundInInternal<V> = {
-  readonly kind: "found-in-internal";
+  readonly kind: "FoundInInternal";
   readonly node: InternalBTreeNode<V>;
   /**
    * key の位置
@@ -45,7 +45,7 @@ type FoundInInternal<V> = {
  * key があるとすれば children[index] の下にある
  */
 type DelegatedToChild<V> = {
-  readonly kind: "delegated-to-child";
+  readonly kind: "DelegatedToChild";
   readonly node: InternalBTreeNode<V>;
   /**
    * 子から消すキー
@@ -65,7 +65,7 @@ type DelegatedToChild<V> = {
  * 葉まで探しても key がなかった
  */
 type NotFound<V> = {
-  readonly kind: "not-found";
+  readonly kind: "NotFound";
   readonly node: LeafBTreeNode<V>;
 };
 

@@ -1,9 +1,6 @@
 import { buildNode } from "@dop/b-tree-node/method/build-node";
 import { isUnderflow } from "@dop/b-tree-node/method/remove-node/calculation";
-import type {
-  CheckedNode,
-  RemovedNode,
-} from "@dop/b-tree-node/method/remove-node/workflow/state";
+import type * as StateMachine from "@dop/b-tree-node/method/remove-node/workflow/state-machine";
 
 /**
  * key を消した後のノードが、キーの下限を保っているか確かめる
@@ -13,14 +10,13 @@ import type {
  * @example
  * // t = 2（根以外のノードのキーは1個以上）
  * toCheckedNode(2)({ entries: [1], children: [] });
- * // => { kind: "balanced", node: 葉 [1] }
+ * // => { kind: "BalancedNode", node: 葉 [1] }
  * toCheckedNode(2)({ entries: [], children: [] });
- * // => { kind: "underflowed", removed: { entries: [], children: [] } }
+ * // => { kind: "UnderflowedNode", removed: { entries: [], children: [] } }
  */
-export const toCheckedNode =
-  <V>(minimumDegree: number) =>
-  (removed: RemovedNode<V>): CheckedNode<V> => {
+export const toCheckedNode: StateMachine.ToCheckedNode =
+  (minimumDegree) => (removed) => {
     return isUnderflow(minimumDegree)(removed)
-      ? { kind: "underflowed", removed }
-      : { kind: "balanced", node: buildNode(removed) };
+      ? { kind: "UnderflowedNode", removed }
+      : { kind: "BalancedNode", node: buildNode(removed) };
   };
